@@ -1,0 +1,213 @@
+"""Escreve a edição do dia com o Claude, a partir do meu-jornal.yaml e dos feeds RSS.
+
+Uso:
+    python scripts/escrever_edicao.py                 # escreve edicoes/AAAA-MM-DD.md de hoje
+    python scripts/escrever_edicao.py --data 2027-01-04
+    python scripts/escrever_edicao.py --instrucoes    # só mostra as instruções (caminho "rotina")
+
+Precisa do segredo ANTHROPIC_API_KEY (caminho "API" do tutorial). Com --instrucoes, não
+chama a API: imprime o texto completo que a IA deve seguir, com as notícias dos feeds,
+para uma rotina do Claude (caminho "assinatura") ler e escrever a edição ela mesma.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+import coletar_feeds
+import config
+
+RAIZ = config.RAIZ
+EDICOES = RAIZ / "edicoes"
+DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
+        "sexta-feira", "sábado", "domingo"]
+
+
+# ---------------------------------------------------------------- instruções
+
+def edicoes_recentes(data: dt.date, quantas: int = 7) -> list[Path]:
+    todas = sorted(p for p in EDICOES.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md")
+                   if p.stem < data.isoformat())
+    return todas[-quantas:]
+
+
+def resumo_recentes(data: dt.date) -> str:
+    """Só os títulos das edições recentes: basta para não repetir assunto e gasta pouco."""
+    partes = []
+    for p in edicoes_recentes(data):
+        titulos = [l[3:].strip() for l in p.read_text(encoding="utf-8").splitlines()
+                   if l.startswith("## ")]
+        if titulos:
+            partes.append(f"{p.stem}: " + " | ".join(titulos))
+    return "\n".join(partes) or "(ainda não há edições anteriores)"
+
+
+def texto_das_secoes(cfg: dict, data: dt.date) -> str:
+    linhas = []
+    for i, s in enumerate(config.secoes_do_dia(cfg, data), 1):
+        linhas.append(f"{i}. `# {s['titulo']}`: {str(s.get('o_que_entra', '')).strip()}")
+        if s.get("sites"):
+            linhas.append("   Páginas para consultar: " + ", ".join(s["sites"]))
+    return "\n".join(linhas)
+
+
+def instrucoes(cfg: dict, data: dt.date, coleta: dict) -> tuple[str, str]:
+    """Devolve (system, mensagem do usuário)."""
+    j, leitor = cfg["jornal"], cfg["leitor"]
+    regras = (RAIZ / "prompts" / "regras.md").read_text(encoding="utf-8")
+    for chave, valor in {
+        "idioma": j["idioma"],
+        "tom": leitor.get("tom", "claro e sóbrio"),
+        "noticias_pesadas": str(leitor.get("noticias_pesadas", "use bom senso, sem sensacionalismo")).strip(),
+        "tempo_de_leitura": leitor.get("tempo_de_leitura", "15 minutos"),
+    }.items():
+        regras = regras.replace("{" + chave + "}", str(valor))
+    gosta = "\n".join(f"- {g}" for g in leitor.get("gosta_de") or [])
+    evita = "\n".join(f"- {g}" for g in leitor.get("evitar") or [])
+    frase = cfg.get("frase_do_dia")
+    system = f"""Você é o editor do jornal pessoal "{j['nome']}", feito todo dia para uma pessoa só.
+Seu trabalho é escolher, conferir e resumir as notícias e escrever as seções do dia, num
+arquivo Markdown que depois vira um EPUB para o Kindle, um e-mail e uma página na web.
+
+## Quem vai ler
+
+{leitor.get('nome', 'O leitor')}. {str(leitor.get('sobre', '')).strip()}
+
+Gosta de:
+{gosta or '- (não informado)'}
+
+Deixe de fora:
+{evita or '- (nada em especial)'}
+
+{regras}"""
+    if frase:
+        system += f"\n\nFrase do dia na capa: {frase}."
+    else:
+        system += "\n\nEsta edição não tem frase do dia."
+
+    noticias = (json.dumps(coleta, ensure_ascii=False, indent=1) if coleta else
+                "(nenhuma notícia veio dos feeds hoje: procure nas fontes de cada seção ou na web)")
+    usuario = f"""Hoje é {DIAS[data.weekday()]}, {data.isoformat()} ({j['fuso_horario']}).
+
+## Seções de hoje, nesta ordem
+
+{texto_das_secoes(cfg, data)}
+
+## Notícias recentes dos feeds RSS, por seção
+
+{noticias}
+
+## O que já saiu nas últimas edições (não repita)
+
+{resumo_recentes(data)}
+
+Escreva agora a edição completa de hoje. Responda **só com o conteúdo do arquivo**,
+começando pela linha `---` do cabeçalho, sem comentários antes ou depois.
+Use `data: {data.isoformat()}`."""
+    return system, usuario
+
+
+# ---------------------------------------------------------------- Claude
+
+def escrever_com_claude(cfg: dict, system: str, usuario: str) -> str:
+    import anthropic
+
+    ia = cfg["ia"]
+    client = anthropic.Anthropic()  # lê ANTHROPIC_API_KEY do ambiente
+    tools = []
+    if ia.get("pesquisar_na_web"):
+        tools.append({"type": "web_search_20260318", "name": "web_search",
+                      "max_uses": int(ia.get("max_pesquisas", 8))})
+    mensagens = [{"role": "user", "content": usuario}]
+    textos: list[str] = []
+    for _ in range(6):  # a busca na web pode pausar a resposta; continuamos de onde parou
+        with client.beta.messages.stream(
+            model=ia["modelo"],
+            max_tokens=64000,
+            system=system,
+            messages=mensagens,
+            tools=tools,
+            thinking={"type": "adaptive"},
+            output_config={"effort": ia.get("esforco", "medium")},
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+        ) as stream:
+            resposta = stream.get_final_message()
+        textos += [b.text for b in resposta.content if b.type == "text"]
+        uso = resposta.usage
+        print(f"  tokens: entrada {uso.input_tokens}, saída {uso.output_tokens} "
+              f"({resposta.stop_reason})")
+        if resposta.stop_reason == "refusal":
+            sys.exit("A IA recusou escrever a edição. Revise o meu-jornal.yaml e tente de novo.")
+        if resposta.stop_reason != "pause_turn":
+            break
+        mensagens.append({"role": "assistant", "content": resposta.content})
+    texto = "".join(textos)
+    achou = re.search(r"(?m)^---[ \t]*\n(?=(?:data|manchete):)", texto)
+    if not achou:
+        sys.exit("A resposta da IA veio sem o cabeçalho '---'. Tente rodar de novo.")
+    return texto[achou.start():].strip() + "\n"
+
+
+def conferir(texto: str, data: dt.date) -> str:
+    m = re.match(r"^---\s*\n(.*?)\n---\s*\n", texto, re.S)
+    if not m:
+        sys.exit("A edição não tem o cabeçalho YAML entre linhas '---'.")
+    try:
+        meta = yaml.safe_load(m.group(1)) or {}
+    except yaml.YAMLError as erro:
+        sys.exit(f"O cabeçalho da edição tem erro: {erro}")
+    if not meta.get("manchete"):
+        sys.exit("A edição veio sem manchete.")
+    if str(meta.get("data")) != data.isoformat():
+        texto = re.sub(r"^data:.*$", f"data: {data.isoformat()}", texto, count=1, flags=re.M)
+    return texto
+
+
+# ---------------------------------------------------------------- main
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--data", help="AAAA-MM-DD (padrão: hoje no fuso do jornal)")
+    p.add_argument("--instrucoes", action="store_true", help="só imprime as instruções")
+    p.add_argument("--coleta", help="usar um coleta.json já baixado")
+    p.add_argument("--forcar", action="store_true", help="reescreve se a edição já existe")
+    a = p.parse_args()
+
+    cfg = config.carregar()
+    erros = config.problemas(cfg)
+    if erros:
+        sys.exit("Arrume o meu-jornal.yaml antes:\n  " + "\n  ".join(erros))
+    data = dt.date.fromisoformat(a.data) if a.data else config.hoje(cfg)
+    destino = EDICOES / f"{data.isoformat()}.md"
+    if destino.exists() and not a.forcar and not a.instrucoes:
+        print(f"A edição {destino.name} já existe; nada a fazer.")
+        return
+
+    if a.coleta:
+        coleta = json.loads(Path(a.coleta).read_text(encoding="utf-8"))
+    else:
+        print("Lendo os feeds...", file=sys.stderr)
+        coleta = coletar_feeds.coletar(cfg)
+    system, usuario = instrucoes(cfg, data, coleta)
+
+    if a.instrucoes:
+        print(system + "\n\n---------------------------------------------\n\n" + usuario)
+        print(f"\nSalve o resultado em edicoes/{data.isoformat()}.md")
+        return
+
+    print(f"Escrevendo a edição de {data.isoformat()} com {cfg['ia']['modelo']}...")
+    texto = conferir(escrever_com_claude(cfg, system, usuario), data)
+    EDICOES.mkdir(exist_ok=True)
+    destino.write_text(texto, encoding="utf-8")
+    print(f"Edição salva: {destino.relative_to(RAIZ)}")
+
+
+if __name__ == "__main__":
+    main()

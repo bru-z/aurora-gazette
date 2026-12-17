@@ -1,0 +1,191 @@
+/* Visual de jornal clássico, pensado para o Kindle.
+   O texto corrido usa a fonte escolhida no Kindle; títulos usam Old Standard
+   (aparece quando o Kindle está em "Fonte do editor"). */
+
+@font-face { font-family: "Old Standard"; font-style: normal; font-weight: normal;
+  src: url("../fonts/OldStandard-Regular.ttf"); }
+@font-face { font-family: "Old Standard"; font-style: normal; font-weight: bold;
+  src: url("../fonts/OldStandard-Bold.ttf"); }
+@font-face { font-family: "Old Standard"; font-style: italic; font-weight: normal;
+  src: url("../fonts/OldStandard-Italic.ttf"); }
+@font-face { font-family: "UnifrakturMaguntia"; font-style: normal; font-weight: normal;
+  src: url("../fonts/UnifrakturMaguntia-Book.ttf"); }
+@font-face { font-family: "Pinyon Script"; font-style: normal; font-weight: normal;
+  src: url("../fonts/PinyonScript-Regular.ttf"); }
+
+body { margin: 0; line-height: 1.45; }
+p { margin: 0 0 0.7em 0; text-indent: 0; }
+a { color: #000; text-decoration: none; }
+
+/* Seções: título entre filetes (a fonte vem do meu-jornal.yaml) */
+h1 {
+  font-family: "Old Standard", serif;
+  font-weight: normal;
+  text-align: center;
+  font-size: 2em;
+  line-height: 1.2;
+  border-top: 4px double #000;
+  border-bottom: 1px solid #000;
+  padding: 0.35em 0 0.25em 0;
+  margin: 0 0 1.1em 0;
+}
+
+/* Matérias */
+h2 {
+  font-family: "Old Standard", serif;
+  font-weight: bold;
+  font-size: 1.3em;
+  line-height: 1.2;
+  margin: 0.4em 0 0.3em 0;
+  text-align: left;
+}
+h3 {
+  font-family: "Old Standard", serif;
+  font-weight: bold;
+  font-size: 1.05em;
+  margin: 1em 0 0.3em 0;
+}
+h2 + p em:only-child, .linha-fina { font-style: italic; }
+
+hr {
+  border: 0;
+  border-top: 1px solid #000;
+  width: 30%;
+  margin: 1.3em auto 1.1em auto;
+}
+
+blockquote {
+  margin: 0.8em 1.2em;
+  font-style: italic;
+}
+
+/* Capitular na abertura de cada seção */
+div.abre p:first-child:first-letter {
+  float: left;
+  font-family: "Old Standard", serif;
+  font-weight: bold;
+  font-size: 3.1em;
+  line-height: 0.85;
+  margin: 0.06em 0.08em 0 0;
+}
+
+/* Imagens */
+figure { margin: 1em 0; text-align: center; page-break-inside: avoid; }
+figure img, img { max-width: 100%; }
+figcaption { font-size: 0.85em; font-style: italic; margin-top: 0.3em; text-align: center; }
+.credito { font-style: normal; font-size: 0.85em; }
+
+/* Marcas da agenda */
+.selo {
+  font-variant: small-caps;
+  font-weight: bold;
+  border: 1px solid #000;
+  padding: 0 0.25em;
+  font-size: 0.85em;
+}
+
+/* Capa */
+div.capa { text-align: center; border: 3px double #000; padding: 0.5em 0.7em 0.8em 0.7em; }
+div.lema { text-align: center; font-size: 0.7em; letter-spacing: 0.35em; text-transform: uppercase; color: #444; margin: 0 0 0.2em 0; }
+div.lema p { margin: 0; text-align: center; }
+div.foto-capa { text-align: center; margin: 0.6em 0 0.2em 0; page-break-inside: avoid; }
+div.foto-capa p { margin: 0; text-align: center; }
+img.ilustracao-capa { width: 55%; }
+div.legenda-capa { text-align: center; font-style: italic; font-size: 0.8em; margin: 0 0 0.8em 0; }
+div.legenda-capa p { margin: 0; text-align: center; }
+div.cabecalho { text-align: center; margin: 0 0 0.3em 0; }
+div.cabecalho p { margin: 0; text-align: center; }
+img.cabecalho { width: 100%; }
+div.dataline {
+  font-family: "Old Standard", serif;
+  font-style: italic;
+  font-size: 0.85em;
+  text-align: center;
+  border-top: 1px solid #000;
+  border-bottom: 4px double #000;
+  padding: 0.3em 0;
+  margin: 0 0 1em 0;
+}
+div.dataline p { margin: 0; }
+div.manchete {
+  font-family: "Old Standard", serif;
+  font-weight: bold;
+  font-size: 1.7em;
+  line-height: 1.15;
+  text-align: center;
+  margin: 0.4em 0 0.3em 0;
+}
+div.manchete p { margin: 0; }
+div.linha-fina-capa { font-style: italic; text-align: center; margin: 0 0 0.8em 0; }
+div.chamadas { text-align: left; border-top: 1px solid #000; padding-top: 0.6em; }
+div.chamadas ul { margin: 0 0 0.8em 0; padding-left: 1.2em; }
+div.chamadas li { margin: 0 0 0.4em 0; }
+div.frase {
+  border: 1px solid #000;
+  padding: 0.6em 0.8em;
+  margin: 1em 0;
+  font-style: italic;
+  text-align: center;
+}
+div.frase p { margin: 0 0 0.3em 0; }
+div.autor { font-style: normal; font-size: 0.85em; }
+div.sumario { text-align: left; border-top: 4px double #000; padding-top: 0.5em; }
+div.sumario-titulo { font-variant: small-caps; font-weight: bold; text-align: center; letter-spacing: 0.06em; }
+div.sumario ul { list-style-type: none; padding-left: 0; margin: 0.4em 0 0 0; }
+div.sumario li { margin: 0 0 0.3em 0; border-bottom: 1px dotted #777; padding-bottom: 0.2em; }
+
+/* Mundo em poucas linhas: mais discreto */
+div.mundo { font-size: 0.92em; }
+
+/* Fim */
+div.fim { text-align: center; font-style: italic; margin-top: 2em; }
+
+/* Título da primeira página: existe só para o sumário do Kindle */
+h1.oculto { display: none; }
+
+/* Vinhetas: as ilustraçõezinhas de cada seção */
+div.vinheta { text-align: center; margin: -0.4em 0 0.8em 0; }
+div.vinheta p { margin: 0; text-align: center; }
+img.vinheta { width: 18%; }
+div.fim img.vinheta { width: 45%; }
+
+/* Ilustrações escolhidas no meu-jornal.yaml */
+div.fleurao, div.fim-secao, div.ornamento-capa { text-align: center; page-break-inside: avoid; }
+div.fleurao p, div.fim-secao p, div.ornamento-capa p { margin: 0; text-align: center; }
+div.fleurao { margin: 0.8em 0 0.7em 0; }
+img.fleurao { width: 17%; }
+div.fim-secao { margin: 1.2em 0 0.4em 0; }
+img.fim-secao { width: 26%; }
+div.ornamento-capa { margin: 0.6em 0 0.4em 0; }
+img.ornamento-capa { width: 22%; }
+
+/* Imagens das matérias: emolduradas ou soltas, sem fundo */
+img.emoldurada { max-width: 100%; }
+img.figura-solta { max-width: 70%; }
+img.logo { width: 30%; max-width: 30%; }
+
+/* Agenda: quadro "Em cartaz" com o resumo dos eventos */
+div.em-cartaz {
+  border-top: 4px double #000;
+  border-bottom: 1px solid #000;
+  padding: 0.4em 0 0.3em 0;
+  margin: 0 0 1.2em 0;
+  font-size: 0.88em;
+  line-height: 1.3;
+}
+div.em-cartaz-titulo {
+  font-variant: small-caps;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  text-align: center;
+  margin-bottom: 0.3em;
+}
+div.em-cartaz-titulo p { margin: 0; text-align: center; }
+div.em-cartaz ul { list-style-type: none; padding-left: 0; margin: 0; }
+div.em-cartaz li { margin: 0 0 0.25em 0; padding-bottom: 0.2em; border-bottom: 1px dotted #999; }
+div.em-cartaz li:last-child { border-bottom: 0; }
+
+/* Divisória delicada entre as matérias */
+div.divisoria { text-align: center; margin: 1em 0 0.9em 0; page-break-inside: avoid; }
+div.divisoria p { margin: 0; text-align: center; }
+img.divisoria { width: 52%; }

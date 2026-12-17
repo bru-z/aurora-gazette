@@ -1,0 +1,6 @@
+saida/
+site/
+coleta.json
+__pycache__/
+*.pyc
+.env

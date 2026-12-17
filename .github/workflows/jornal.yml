@@ -1,0 +1,183 @@
+name: Jornal do dia
+
+# Quando roda:
+#  - todo dia no horário do "cron" abaixo (caminho API: a IA escreve a edição aqui mesmo);
+#  - quando uma edição nova (edicoes/AAAA-MM-DD.md) chega ao repositório (caminho rotina);
+#  - à mão, em Actions > Jornal do dia > Run workflow.
+on:
+  schedule:
+    # Horário em UTC! 9h UTC = 6h em Brasília. Para 7h em Brasília, use "0 10 * * *".
+    # O GitHub às vezes atrasa alguns minutos (ou até mais de uma hora em dias cheios).
+    - cron: "0 9 * * *"
+  push:
+    paths:
+      - "edicoes/*.md"
+  workflow_dispatch:
+    inputs:
+      data:
+        description: "Data da edição (AAAA-MM-DD). Em branco = hoje"
+        required: false
+        default: ""
+      escrever:
+        description: "Escrever a edição com a IA se ela ainda não existir (precisa da ANTHROPIC_API_KEY)"
+        type: boolean
+        default: true
+      enviar:
+        description: "Enviar (desmarque para só gerar os arquivos e baixar em Artifacts)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: jornal
+  cancel-in-progress: false
+
+jobs:
+  jornal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      site: ${{ steps.config.outputs.site }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Instalar ferramentas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq pandoc fonts-dejavu-core
+          python3 -m pip install --quiet -r requirements.txt
+
+      - name: Conferir a configuração
+        id: config
+        run: |
+          python3 scripts/config.py
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import sys; sys.path.insert(0, "scripts")
+          import config
+          c = config.carregar()
+          e = c["entrega"]
+          print(f"hoje={config.hoje(c).isoformat()}")
+          for k in ("kindle", "email", "site", "epub_no_email"):
+              print(f"{k}={'sim' if e[k] else 'nao'}")
+          EOF
+
+      - name: Escrever a edição com a IA (caminho API)
+        id: escrever
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.escrever == 'true')
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DATA: ${{ github.event.inputs.data || steps.config.outputs.hoje }}
+        run: |
+          arquivo="edicoes/$DATA.md"
+          if [ -f "$arquivo" ]; then
+            echo "A edição $DATA já existe."
+            echo "nova=nao" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::Sem o segredo ANTHROPIC_API_KEY: a edição não foi escrita aqui (tudo bem se você usa a rotina do Claude)."
+            echo "nova=nao" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 scripts/escrever_edicao.py --data "$DATA"
+          git config user.name "jornal-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$arquivo"
+          git commit -m "Edição $DATA"
+          git push
+          echo "nova=sim" >> "$GITHUB_OUTPUT"
+
+      - name: Descobrir qual edição montar
+        id: qual
+        env:
+          EVENTO: ${{ github.event_name }}
+          DATA: ${{ github.event.inputs.data || steps.config.outputs.hoje }}
+          NOVA: ${{ steps.escrever.outputs.nova }}
+          ANTES: ${{ github.event.before }}
+          DEPOIS: ${{ github.sha }}
+        run: |
+          arquivo=""
+          if [ "$EVENTO" = "push" ]; then
+            if [ -n "$ANTES" ] && ! echo "$ANTES" | grep -qE '^0+$'; then
+              arquivo=$(git diff --name-only --diff-filter=AM "$ANTES" "$DEPOIS" -- 'edicoes/*.md' | sort | tail -n 1)
+            else
+              arquivo=$(git diff-tree --no-commit-id --name-only --diff-filter=AM -r "$DEPOIS" -- 'edicoes/*.md' | sort | tail -n 1)
+            fi
+          elif [ "$EVENTO" = "schedule" ]; then
+            # no horário marcado, só entrega se a IA acabou de escrever a edição
+            [ "$NOVA" = "sim" ] && arquivo="edicoes/$DATA.md"
+          else
+            arquivo="edicoes/$DATA.md"
+            [ -f "$arquivo" ] || arquivo=$(ls edicoes/[0-9]*.md 2>/dev/null | sort | tail -n 1)
+          fi
+          if [ -n "$arquivo" ] && [ -f "$arquivo" ]; then
+            echo "Edição: $arquivo"
+            echo "arquivo=$arquivo" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma edição para entregar agora."
+          fi
+
+      - name: Montar o EPUB e o e-mail
+        if: steps.qual.outputs.arquivo != ''
+        run: |
+          python3 scripts/montar_epub.py "${{ steps.qual.outputs.arquivo }}" -o saida
+          python3 scripts/montar_html.py email "${{ steps.qual.outputs.arquivo }}" -o saida
+
+      - name: Guardar os arquivos (aparecem em Artifacts nesta execução)
+        if: steps.qual.outputs.arquivo != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: jornal
+          path: saida/
+          retention-days: 14
+
+      - name: Enviar ao Kindle
+        if: steps.qual.outputs.arquivo != '' && steps.config.outputs.kindle == 'sim' && github.event.inputs.enviar != 'false'
+        env:
+          GMAIL_USUARIO: ${{ secrets.GMAIL_USUARIO }}
+          GMAIL_SENHA_APP: ${{ secrets.GMAIL_SENHA_APP }}
+          KINDLE_EMAIL: ${{ secrets.KINDLE_EMAIL }}
+          SMTP_SERVIDOR: ${{ secrets.SMTP_SERVIDOR }}
+        run: python3 scripts/enviar.py kindle saida/*.epub
+
+      - name: Enviar por e-mail
+        if: steps.qual.outputs.arquivo != '' && steps.config.outputs.email == 'sim' && github.event.inputs.enviar != 'false'
+        env:
+          GMAIL_USUARIO: ${{ secrets.GMAIL_USUARIO }}
+          GMAIL_SENHA_APP: ${{ secrets.GMAIL_SENHA_APP }}
+          EMAIL_DESTINO: ${{ secrets.EMAIL_DESTINO }}
+          SMTP_SERVIDOR: ${{ secrets.SMTP_SERVIDOR }}
+        run: |
+          anexo=""
+          if [ "${{ steps.config.outputs.epub_no_email }}" = "sim" ]; then
+            anexo="--anexo $(ls saida/*.epub | head -n 1)"
+          fi
+          python3 scripts/enviar.py email saida/[0-9]*.html $anexo
+
+      - name: Montar o site
+        if: steps.config.outputs.site == 'sim'
+        run: python3 scripts/montar_html.py site -o site
+
+      - name: Preparar o site para publicar
+        if: steps.config.outputs.site == 'sim'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+
+  site:
+    needs: jornal
+    if: needs.jornal.outputs.site == 'sim'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - name: Publicar o site (GitHub Pages)
+        id: publicar
+        uses: actions/deploy-pages@v4

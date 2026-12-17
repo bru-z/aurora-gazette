@@ -1,0 +1,103 @@
+# =============================================================================
+#  MEU JORNAL: a configuração do seu jornal pessoal
+# =============================================================================
+#  Este é o único arquivo que você PRECISA mudar. Ele diz à IA quem você é, do que
+#  gosta, quais seções o jornal tem e como ele chega até você.
+#
+#  Regras rápidas para editar sem quebrar nada:
+#   - Linhas que começam com # são comentários: a máquina ignora.
+#   - Respeite os espaços no começo das linhas (use espaços, nunca TAB).
+#   - Texto com dois-pontos ou aspas: coloque entre aspas "assim: ok".
+#   - Depois de salvar, rode "Testar configuração" (veja o TUTORIAL.md, passo 6).
+# =============================================================================
+
+jornal:
+  nome: "Meu Jornal"                   # o nome que aparece na capa
+  lema: "Notícias · Ideias · Cultura"  # linha pequena acima do nome (pode apagar o texto)
+  cidade: "Sua cidade"                 # aparece na linha da data: "Sua cidade, segunda-feira, ..."
+  fuso_horario: "America/Sao_Paulo"    # Brasília. Lista: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+  # primeira_edicao: 2027-01-04        # opcional: a partir daqui a capa mostra "Edição nº"
+  idioma: "português do Brasil"
+
+# Quem vai ler. Quanto mais detalhe, melhor a IA escolhe as notícias.
+# (Tudo abaixo é só um exemplo: troque pelo seu jeito.)
+leitor:
+  nome: "Seu nome"
+  sobre: >
+    Escreva aqui, em poucas frases, quem você é: com o que trabalha, o que estuda,
+    seus hobbies e o que você gostaria de saber todo dia de manhã.
+  gosta_de:
+    - um assunto de que você gosta
+    - outro assunto
+  evitar:
+    - um assunto que você não quer ver no jornal
+  noticias_pesadas: >
+    Guerras, tragédias e crimes só entram se forem essenciais, em poucas linhas,
+    sem detalhes chocantes.
+  tom: "claro, objetivo e bem informado"
+  tempo_de_leitura: "15 minutos"
+
+# As seções do jornal, na ordem em que aparecem. Apague, mude e acrescente à vontade.
+#   titulo:      o nome da seção (vira o título e entra no sumário)
+#   o_que_entra: o que a IA deve escrever ali (seja específico!)
+#   dias:        opcional. Só nesses dias da semana (seg, ter, qua, qui, sex, sab, dom)
+#   feeds:       opcional. Endereços de RSS de onde vêm as notícias dessa seção.
+#   sites:       opcional. Páginas que a IA pode abrir para procurar (agenda, blogs etc.)
+#   ilustracao:  opcional. Uma imagem sua no topo da seção (veja "Ilustrações" no TUTORIAL)
+secoes:
+  - titulo: Destaques do dia
+    o_que_entra: As 3 notícias mais importantes de todas as outras seções, 2 a 3 linhas cada.
+
+  - titulo: Tecnologia
+    o_que_entra: >
+      4 a 6 notícias de tecnologia que afetam o dia a dia (aplicativos, celulares,
+      inteligência artificial, segurança na internet). Explique o que muda na prática.
+    feeds:
+      - https://tecnoblog.net/feed/
+
+  - titulo: Economia
+    o_que_entra: >
+      2 a 3 notícias de economia que mexem com o bolso (juros, inflação, impostos).
+      Se não houver nada novo, omita a seção.
+    feeds:
+      - https://www.infomoney.com.br/feed/
+
+  - titulo: Mundo em poucas linhas
+    o_que_entra: No máximo 3 fatos essenciais do Brasil e do mundo, 1 a 2 frases cada.
+    feeds:
+      - https://feeds.bbci.co.uk/portuguese/rss.xml
+
+  - titulo: Dica do dia
+    o_que_entra: Uma dica prática e curta sobre um dos assuntos de que a pessoa gosta.
+
+  - titulo: Para ler com calma
+    dias: [sab, dom]
+    o_que_entra: Um texto mais longo e aprofundado sobre um dos assuntos favoritos, com o link.
+
+# Uma frase em destaque na capa. Para ter, tire o # do começo da linha e descreva o tipo de frase.
+# frase_do_dia: "uma frase curta e inspiradora de um escritor ou pensador conhecido, com o autor"
+
+# Como a IA trabalha (só vale para o caminho "API", veja o TUTORIAL).
+ia:
+  modelo: "claude-opus-5-5"   # troque por "claude-sonnet-5-5" para gastar cerca de metade
+  esforco: "medium"           # low, medium ou high: quanto a IA pensa antes de escrever
+  pesquisar_na_web: true      # deixa a IA buscar na web além dos feeds (custa um pouco mais)
+  max_pesquisas: 8            # limite de buscas na web por edição
+  noticias_por_feed: 15       # quantas notícias recentes ler de cada feed
+
+# Como o jornal chega até você. Ligue (true) ou desligue (false) cada um.
+entrega:
+  kindle: true     # EPUB no Kindle (precisa do segredo KINDLE_EMAIL)
+  email: true      # jornal no corpo do e-mail, para ler no celular (segredo EMAIL_DESTINO)
+  site: false      # página na web com todas as edições (GitHub Pages; veja o TUTORIAL)
+  epub_no_email: true   # junto do e-mail, anexar o EPUB (abre em Apple Livros, Google Play Livros...)
+
+# Visual (veja "Visual e ilustrações" no TUTORIAL)
+visual:
+  fonte_do_nome: "classica"     # classica, gotica (de jornal antigo) ou cursiva
+  fonte_das_secoes: "classica"  # classica, gotica ou cursiva
+  ilustracoes:                  # todas opcionais: ponha o caminho de uma imagem sua
+    cabecalho: ""               # dos dois lados do nome do jornal (ex.: "ilustracoes/passaro.png")
+    capa: ""                    # grande, na capa, abaixo da manchete
+    divisoria: ""               # entre as matérias (sem nada, fica uma linha fina)
+    fim: ""                     # no fim da edição

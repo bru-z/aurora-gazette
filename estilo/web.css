@@ -1,0 +1,53 @@
+/* Visual do jornal no e-mail e no site: o mesmo jornal clássico, numa coluna que cabe
+   bem no celular. */
+body { margin: 0; padding: 0; background: #f4f1ea; color: #1b1b1b;
+  font-family: Georgia, "Times New Roman", serif; font-size: 18px; line-height: 1.55; }
+.pagina { max-width: 680px; margin: 0 auto; background: #fff; padding: 18px 20px 30px 20px; }
+a { color: #1b1b1b; }
+img { max-width: 100%; height: auto; }
+
+.lema { text-align: center; font-size: 11px; letter-spacing: 0.35em; text-transform: uppercase;
+  color: #555; border-bottom: 2px solid #000; padding-bottom: 6px; }
+.cabecalho { text-align: center; margin: 10px 0 4px 0; }
+.cabecalho img { width: 100%; }
+.nome-texto { font-family: Georgia, serif; font-weight: bold;
+  font-size: 40px; text-align: center; margin: 8px 0; }
+.dataline { text-align: center; font-style: italic; font-size: 15px; border-top: 1px solid #000;
+  border-bottom: 4px double #000; padding: 5px 0; margin-bottom: 16px; }
+.manchete { font-size: 30px; font-weight: bold; line-height: 1.15; text-align: center; margin: 14px 0 6px 0; }
+.linha-fina-capa { font-style: italic; text-align: center; color: #444; margin-bottom: 14px; }
+.chamadas { border-top: 1px solid #000; padding-top: 8px; }
+.chamadas li { margin-bottom: 6px; }
+.frase { border: 1px solid #000; padding: 10px 14px; margin: 16px 0; font-style: italic; text-align: center; }
+.frase .autor { font-style: normal; font-size: 14px; margin-top: 4px; }
+.sumario { border-top: 4px double #000; padding-top: 6px; margin-bottom: 10px; font-size: 16px; }
+.sumario-titulo { font-variant: small-caps; font-weight: bold; text-align: center; letter-spacing: 0.06em; }
+.sumario ul { list-style: none; padding: 0; margin: 4px 0 0 0; }
+.sumario li { border-bottom: 1px dotted #888; padding: 3px 0; }
+.sumario a { text-decoration: none; }
+
+h1 { font-family: Georgia, serif; font-weight: bold; font-variant: small-caps; text-align: center;
+  font-size: 26px; line-height: 1.2; border-top: 4px double #000; border-bottom: 1px solid #000;
+  padding: 6px 0 4px 0; margin: 34px 0 16px 0; }
+h2 { font-size: 22px; line-height: 1.2; margin: 22px 0 6px 0; }
+h3 { font-size: 18px; margin: 16px 0 4px 0; }
+blockquote { margin: 12px 18px; font-style: italic; }
+hr { border: 0; border-top: 1px solid #000; width: 30%; margin: 22px auto; }
+figure { margin: 14px 0; text-align: center; }
+figcaption { font-size: 14px; font-style: italic; color: #444; }
+.credito { font-style: normal; font-size: 13px; }
+img.logo { width: 30%; }
+.selo { font-variant: small-caps; font-weight: bold; border: 1px solid #000; padding: 0 4px; font-size: 14px; }
+.mundo { font-size: 16px; }
+.em-cartaz { border-top: 4px double #000; border-bottom: 1px solid #000; padding: 6px 0; font-size: 16px; margin-bottom: 16px; }
+.em-cartaz-titulo { font-variant: small-caps; font-weight: bold; text-align: center; }
+.em-cartaz ul { list-style: none; padding: 0; margin: 0; }
+.em-cartaz li { border-bottom: 1px dotted #999; padding: 3px 0; }
+.fim { text-align: center; font-style: italic; margin-top: 30px; }
+.rodape { text-align: center; font-size: 13px; color: #666; margin-top: 24px; }
+
+/* Lista de edições do site */
+.lista { list-style: none; padding: 0; }
+.lista li { border-bottom: 1px dotted #888; padding: 10px 0; }
+.lista .data { font-size: 14px; color: #555; }
+.lista a { text-decoration: none; font-weight: bold; }
