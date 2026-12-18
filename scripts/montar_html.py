@@ -46,7 +46,7 @@ def corpo_em_html(corpo: str) -> tuple[str, list[tuple[str, str]]]:
             secoes.append((titulo, ident))
             linha = f"# {titulo} {{#{ident}}}"
         elif linha.strip() in ("::: em-cartaz", "::: {.em-cartaz}"):
-            linhas += ["::: em-cartaz", "", "::: em-cartaz-titulo", "Em cartaz", ":::", ""]
+            linhas += ["::: em-cartaz", "", "::: em-cartaz-titulo", m.TX["em_cartaz"], ":::", ""]
             continue
         linhas.append(linha)
     r = subprocess.run(["pandoc", "--from", "markdown+ascii_identifiers", "--to", "html5"],
@@ -77,7 +77,7 @@ def capa_html(meta: dict, secoes, cabecalho_src: str | None, link_secoes: bool =
             itens = "".join(f'<li><a href="#{i}">{e(t)}</a></li>' for t, i in secoes)
         else:
             itens = "".join(f"<li>{e(t)}</li>" for t, _ in secoes)
-        partes.append('<div class="sumario"><div class="sumario-titulo">Nesta edição</div>'
+        partes.append(f'<div class="sumario"><div class="sumario-titulo">{m.TX["nesta_edicao"]}</div>'
                       f"<ul>{itens}</ul></div>")
     return "\n".join(partes)
 
@@ -85,7 +85,7 @@ def capa_html(meta: dict, secoes, cabecalho_src: str | None, link_secoes: bool =
 def pagina(titulo: str, miolo: str, extra_css: str = "") -> str:
     css = CSS_WEB.read_text(encoding="utf-8")
     return f"""<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8">
+<html lang="{m.TX['lang']}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(titulo)}</title>
 <style>{extra_css}{css}</style></head>
@@ -99,9 +99,9 @@ def edicao_html(caminho: Path, cabecalho_src: str | None, rodape: str = "",
                 link_secoes: bool = True, extra_css: str = "") -> tuple[str, dict]:
     meta, corpo = m.ler_edicao(caminho)
     miolo, secoes = corpo_em_html(corpo)
-    titulo = f"{m.NOME}, {meta['data'].strftime('%d/%m/%Y')}"
+    titulo = f"{m.NOME}, {m.data_curta(meta['data'])}"
     conteudo = (capa_html(meta, secoes, cabecalho_src, link_secoes) + "\n" + miolo
-                + '\n<div class="fim">Fim da edição. Até amanhã.</div>' + rodape)
+                + f'\n<div class="fim">{m.TX["fim"]}</div>' + rodape)
     return pagina(titulo, conteudo, extra_css), meta
 
 
@@ -132,7 +132,7 @@ def montar_site(pasta: Path) -> None:
     edicoes = sorted((RAIZ / "edicoes").glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md"),
                      reverse=True)
     itens = []
-    voltar = '<div class="rodape"><a href="index.html">← Todas as edições</a></div>'
+    voltar = f'<div class="rodape"><a href="index.html">{m.TX["todas"]}</a></div>'
     for p in edicoes:
         texto, meta = edicao_html(p, "cabecalho.png", voltar, extra_css=FONTES_SITE)
         (pasta / f"{p.stem}.html").write_text(texto, encoding="utf-8")
@@ -140,7 +140,7 @@ def montar_site(pasta: Path) -> None:
                      f'<a href="{p.stem}.html">{html.escape(str(meta["manchete"]))}</a></li>')
     miolo = (f'<div class="lema">{html.escape(m.LEMA)}</div>'
              '<div class="cabecalho"><img src="cabecalho.png" alt=""></div>'
-             '<h1>Edições</h1><ul class="lista">' + "".join(itens) + "</ul>")
+             f'<h1>{m.TX["edicoes"]}</h1><ul class="lista">' + "".join(itens) + "</ul>")
     (pasta / "index.html").write_text(pagina(m.NOME, miolo, FONTES_SITE), encoding="utf-8")
     print(f"Site pronto em {pasta}/ ({len(edicoes)} edições)")
 

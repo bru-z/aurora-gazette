@@ -1,12 +1,13 @@
-name: Jornal do dia
+name: Jornal do dia / Daily newspaper
 
-# Quando roda:
+# Quando roda / When it runs:
 #  - todo dia no horário do "cron" abaixo (caminho API: a IA escreve a edição aqui mesmo);
 #  - quando uma edição nova (edicoes/AAAA-MM-DD.md) chega ao repositório (caminho rotina);
 #  - à mão, em Actions > Jornal do dia > Run workflow.
 on:
   schedule:
     # Horário em UTC! 9h UTC = 6h em Brasília. Para 7h em Brasília, use "0 10 * * *".
+    # Time is in UTC! "0 11 * * *" = 6 AM in New York (winter). See the TUTORIAL.
     # O GitHub às vezes atrasa alguns minutos (ou até mais de uma hora em dias cheios).
     - cron: "0 9 * * *"
   push:
@@ -15,15 +16,15 @@ on:
   workflow_dispatch:
     inputs:
       data:
-        description: "Data da edição (AAAA-MM-DD). Em branco = hoje"
+        description: "Data da edição / Edition date (AAAA-MM-DD). Em branco = hoje / Empty = today"
         required: false
         default: ""
       escrever:
-        description: "Escrever a edição com a IA se ela ainda não existir (precisa da ANTHROPIC_API_KEY)"
+        description: "Escrever com a IA se ainda não existir / Write with AI if missing (ANTHROPIC_API_KEY)"
         type: boolean
         default: true
       enviar:
-        description: "Enviar (desmarque para só gerar os arquivos e baixar em Artifacts)"
+        description: "Enviar / Send (desmarque para só gerar os arquivos / untick to only build files)"
         type: boolean
         default: true
 
@@ -47,13 +48,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Instalar ferramentas
+      - name: Instalar ferramentas / Install tools
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq pandoc fonts-dejavu-core
           python3 -m pip install --quiet -r requirements.txt
 
-      - name: Conferir a configuração
+      - name: Conferir a configuração / Check settings
         id: config
         run: |
           python3 scripts/config.py
@@ -67,7 +68,7 @@ jobs:
               print(f"{k}={'sim' if e[k] else 'nao'}")
           EOF
 
-      - name: Escrever a edição com a IA (caminho API)
+      - name: Escrever a edição com a IA / Write the edition with AI (API path)
         id: escrever
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.escrever == 'true')
         env:
@@ -81,7 +82,7 @@ jobs:
             exit 0
           fi
           if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "::notice::Sem o segredo ANTHROPIC_API_KEY: a edição não foi escrita aqui (tudo bem se você usa a rotina do Claude)."
+            echo "::notice::Sem o segredo ANTHROPIC_API_KEY: a edição não foi escrita aqui (tudo bem se você usa a rotina do Claude). / No ANTHROPIC_API_KEY secret: edition not written here (fine if you use a Claude scheduled task)."
             echo "nova=nao" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -89,11 +90,11 @@ jobs:
           git config user.name "jornal-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$arquivo"
-          git commit -m "Edição $DATA"
+          git commit -m "Edição / Edition $DATA"
           git push
           echo "nova=sim" >> "$GITHUB_OUTPUT"
 
-      - name: Descobrir qual edição montar
+      - name: Descobrir qual edição montar / Find the edition
         id: qual
         env:
           EVENTO: ${{ github.event_name }}
@@ -123,13 +124,13 @@ jobs:
             echo "Nenhuma edição para entregar agora."
           fi
 
-      - name: Montar o EPUB e o e-mail
+      - name: Montar o EPUB e o e-mail / Build EPUB and email
         if: steps.qual.outputs.arquivo != ''
         run: |
           python3 scripts/montar_epub.py "${{ steps.qual.outputs.arquivo }}" -o saida
           python3 scripts/montar_html.py email "${{ steps.qual.outputs.arquivo }}" -o saida
 
-      - name: Guardar os arquivos (aparecem em Artifacts nesta execução)
+      - name: Guardar os arquivos / Save files (Artifacts)
         if: steps.qual.outputs.arquivo != ''
         uses: actions/upload-artifact@v4
         with:
@@ -137,22 +138,29 @@ jobs:
           path: saida/
           retention-days: 14
 
-      - name: Enviar ao Kindle
+      - name: Enviar ao Kindle / Send to Kindle
         if: steps.qual.outputs.arquivo != '' && steps.config.outputs.kindle == 'sim' && github.event.inputs.enviar != 'false'
         env:
           GMAIL_USUARIO: ${{ secrets.GMAIL_USUARIO }}
           GMAIL_SENHA_APP: ${{ secrets.GMAIL_SENHA_APP }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           KINDLE_EMAIL: ${{ secrets.KINDLE_EMAIL }}
           SMTP_SERVIDOR: ${{ secrets.SMTP_SERVIDOR }}
+          SMTP_SERVER: ${{ secrets.SMTP_SERVER }}
         run: python3 scripts/enviar.py kindle saida/*.epub
 
-      - name: Enviar por e-mail
+      - name: Enviar por e-mail / Send by email
         if: steps.qual.outputs.arquivo != '' && steps.config.outputs.email == 'sim' && github.event.inputs.enviar != 'false'
         env:
           GMAIL_USUARIO: ${{ secrets.GMAIL_USUARIO }}
           GMAIL_SENHA_APP: ${{ secrets.GMAIL_SENHA_APP }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           EMAIL_DESTINO: ${{ secrets.EMAIL_DESTINO }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
           SMTP_SERVIDOR: ${{ secrets.SMTP_SERVIDOR }}
+          SMTP_SERVER: ${{ secrets.SMTP_SERVER }}
         run: |
           anexo=""
           if [ "${{ steps.config.outputs.epub_no_email }}" = "sim" ]; then
@@ -160,11 +168,11 @@ jobs:
           fi
           python3 scripts/enviar.py email saida/[0-9]*.html $anexo
 
-      - name: Montar o site
+      - name: Montar o site / Build the site
         if: steps.config.outputs.site == 'sim'
         run: python3 scripts/montar_html.py site -o site
 
-      - name: Preparar o site para publicar
+      - name: Preparar o site / Prepare the site
         if: steps.config.outputs.site == 'sim'
         uses: actions/upload-pages-artifact@v3
         with:
@@ -178,6 +186,6 @@ jobs:
       name: github-pages
       url: ${{ steps.publicar.outputs.page_url }}
     steps:
-      - name: Publicar o site (GitHub Pages)
+      - name: Publicar o site / Publish the site (GitHub Pages)
         id: publicar
         uses: actions/deploy-pages@v4

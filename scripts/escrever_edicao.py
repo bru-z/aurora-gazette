@@ -25,9 +25,6 @@ import config
 
 RAIZ = config.RAIZ
 EDICOES = RAIZ / "edicoes"
-DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
-        "sexta-feira", "sábado", "domingo"]
-
 
 # ---------------------------------------------------------------- instruções
 
@@ -37,7 +34,7 @@ def edicoes_recentes(data: dt.date, quantas: int = 7) -> list[Path]:
     return todas[-quantas:]
 
 
-def resumo_recentes(data: dt.date) -> str:
+def resumo_recentes(data: dt.date, cfg: dict) -> str:
     """Só os títulos das edições recentes: basta para não repetir assunto e gasta pouco."""
     partes = []
     for p in edicoes_recentes(data):
@@ -45,7 +42,8 @@ def resumo_recentes(data: dt.date) -> str:
                    if l.startswith("## ")]
         if titulos:
             partes.append(f"{p.stem}: " + " | ".join(titulos))
-    return "\n".join(partes) or "(ainda não há edições anteriores)"
+    vazio = "(no previous editions yet)" if cfg["lingua"] == "en" else "(ainda não há edições anteriores)"
+    return "\n".join(partes) or vazio
 
 
 def texto_das_secoes(cfg: dict, data: dt.date) -> str:
@@ -53,51 +51,39 @@ def texto_das_secoes(cfg: dict, data: dt.date) -> str:
     for i, s in enumerate(config.secoes_do_dia(cfg, data), 1):
         linhas.append(f"{i}. `# {s['titulo']}`: {str(s.get('o_que_entra', '')).strip()}")
         if s.get("sites"):
-            linhas.append("   Páginas para consultar: " + ", ".join(s["sites"]))
+            rotulo = "Pages to check" if cfg["lingua"] == "en" else "Páginas para consultar"
+            linhas.append(f"   {rotulo}: " + ", ".join(s["sites"]))
     return "\n".join(linhas)
 
 
-def instrucoes(cfg: dict, data: dt.date, coleta: dict) -> tuple[str, str]:
-    """Devolve (system, mensagem do usuário)."""
-    j, leitor = cfg["jornal"], cfg["leitor"]
-    regras = (RAIZ / "prompts" / "regras.md").read_text(encoding="utf-8")
-    for chave, valor in {
-        "idioma": j["idioma"],
-        "tom": leitor.get("tom", "claro e sóbrio"),
-        "noticias_pesadas": str(leitor.get("noticias_pesadas", "use bom senso, sem sensacionalismo")).strip(),
-        "tempo_de_leitura": leitor.get("tempo_de_leitura", "15 minutos"),
-    }.items():
-        regras = regras.replace("{" + chave + "}", str(valor))
-    gosta = "\n".join(f"- {g}" for g in leitor.get("gosta_de") or [])
-    evita = "\n".join(f"- {g}" for g in leitor.get("evitar") or [])
-    frase = cfg.get("frase_do_dia")
-    system = f"""Você é o editor do jornal pessoal "{j['nome']}", feito todo dia para uma pessoa só.
+PROMPT = {
+    "pt": {
+        "regras": "regras.md", "tom": "claro e sóbrio", "pesadas": "use bom senso, sem sensacionalismo",
+        "tempo": "15 minutos", "leitor": "O leitor", "nada_gosta": "- (não informado)",
+        "nada_evita": "- (nada em especial)", "sem_feeds":
+            "(nenhuma notícia veio dos feeds hoje: procure nas fontes de cada seção ou na web)",
+        "system": """Você é o editor do jornal pessoal "{nome}", feito todo dia para uma pessoa só.
 Seu trabalho é escolher, conferir e resumir as notícias e escrever as seções do dia, num
 arquivo Markdown que depois vira um EPUB para o Kindle, um e-mail e uma página na web.
 
 ## Quem vai ler
 
-{leitor.get('nome', 'O leitor')}. {str(leitor.get('sobre', '')).strip()}
+{leitor}. {sobre}
 
 Gosta de:
-{gosta or '- (não informado)'}
+{gosta}
 
 Deixe de fora:
-{evita or '- (nada em especial)'}
+{evita}
 
-{regras}"""
-    if frase:
-        system += f"\n\nFrase do dia na capa: {frase}."
-    else:
-        system += "\n\nEsta edição não tem frase do dia."
-
-    noticias = (json.dumps(coleta, ensure_ascii=False, indent=1) if coleta else
-                "(nenhuma notícia veio dos feeds hoje: procure nas fontes de cada seção ou na web)")
-    usuario = f"""Hoje é {DIAS[data.weekday()]}, {data.isoformat()} ({j['fuso_horario']}).
+{regras}""",
+        "com_frase": "\n\nFrase do dia na capa: {frase}.",
+        "sem_frase": "\n\nEsta edição não tem frase do dia.",
+        "usuario": """Hoje é {dia}, {data} ({fuso}).
 
 ## Seções de hoje, nesta ordem
 
-{texto_das_secoes(cfg, data)}
+{secoes}
 
 ## Notícias recentes dos feeds RSS, por seção
 
@@ -105,11 +91,85 @@ Deixe de fora:
 
 ## O que já saiu nas últimas edições (não repita)
 
-{resumo_recentes(data)}
+{recentes}
 
 Escreva agora a edição completa de hoje. Responda **só com o conteúdo do arquivo**,
 começando pela linha `---` do cabeçalho, sem comentários antes ou depois.
-Use `data: {data.isoformat()}`."""
+Use `data: {data}`.""",
+    },
+    "en": {
+        "regras": "rules.en.md", "tom": "clear and sober", "pesadas": "use good judgment, no sensationalism",
+        "tempo": "15 minutes", "leitor": "The reader", "nada_gosta": "- (not given)",
+        "nada_evita": "- (nothing in particular)", "sem_feeds":
+            "(no stories came from the feeds today: look at each section's sources or on the web)",
+        "system": """You are the editor of "{nome}", a personal newspaper made every day for one person.
+Your job is to choose, check and summarize the news and write today's sections, in a
+Markdown file that then becomes an EPUB for the Kindle, an email and a web page.
+
+## Who will read it
+
+{leitor}. {sobre}
+
+Likes:
+{gosta}
+
+Leave out:
+{evita}
+
+{regras}""",
+        "com_frase": "\n\nQuote of the day on the front page: {frase}.",
+        "sem_frase": "\n\nThis edition has no quote of the day.",
+        "usuario": """Today is {dia}, {data} ({fuso}).
+
+## Today's sections, in this order
+
+{secoes}
+
+## Recent stories from the RSS feeds, by section
+
+{noticias}
+
+## What ran in recent editions (do not repeat)
+
+{recentes}
+
+Now write today's full edition. Reply **with the file content only**, starting with the
+`---` line of the header, with no comments before or after.
+Use `data: {data}`.""",
+    },
+}
+
+
+def instrucoes(cfg: dict, data: dt.date, coleta: dict) -> tuple[str, str]:
+    """Devolve (system, mensagem do usuário), na língua do jornal."""
+    j, leitor = cfg["jornal"], cfg["leitor"]
+    P = PROMPT[cfg["lingua"]]
+    regras = (RAIZ / "prompts" / P["regras"]).read_text(encoding="utf-8")
+    for chave, valor in {
+        "idioma": j["idioma"],
+        "tom": leitor.get("tom", P["tom"]),
+        "noticias_pesadas": str(leitor.get("noticias_pesadas", P["pesadas"])).strip(),
+        "tempo_de_leitura": leitor.get("tempo_de_leitura", P["tempo"]),
+    }.items():
+        regras = regras.replace("{" + chave + "}", str(valor))
+    gosta = "\n".join(f"- {g}" for g in leitor.get("gosta_de") or []) or P["nada_gosta"]
+    evita = "\n".join(f"- {g}" for g in leitor.get("evitar") or []) or P["nada_evita"]
+    system = P["system"]
+    for chave, valor in {"nome": j["nome"], "leitor": leitor.get("nome", P["leitor"]),
+                         "sobre": str(leitor.get("sobre", "")).strip(), "gosta": gosta,
+                         "evita": evita}.items():
+        system = system.replace("{" + chave + "}", str(valor))
+    system = system.replace("{regras}", regras)
+    frase = cfg.get("frase_do_dia")
+    system += P["com_frase"].replace("{frase}", str(frase)) if frase else P["sem_frase"]
+
+    noticias = json.dumps(coleta, ensure_ascii=False, indent=1) if coleta else P["sem_feeds"]
+    dias = config.TEXTOS[cfg["lingua"]]["dias"]
+    usuario = P["usuario"]
+    for chave, valor in {"dia": dias[data.weekday()], "data": data.isoformat(),
+                         "fuso": j["fuso_horario"], "secoes": texto_das_secoes(cfg, data),
+                         "noticias": noticias, "recentes": resumo_recentes(data, cfg)}.items():
+        usuario = usuario.replace("{" + chave + "}", valor)
     return system, usuario
 
 
@@ -187,7 +247,8 @@ def main() -> None:
     data = dt.date.fromisoformat(a.data) if a.data else config.hoje(cfg)
     destino = EDICOES / f"{data.isoformat()}.md"
     if destino.exists() and not a.forcar and not a.instrucoes:
-        print(f"A edição {destino.name} já existe; nada a fazer.")
+        print(f"Edition {destino.name} already exists." if cfg["lingua"] == "en"
+              else f"A edição {destino.name} já existe; nada a fazer.")
         return
 
     if a.coleta:
@@ -199,14 +260,16 @@ def main() -> None:
 
     if a.instrucoes:
         print(system + "\n\n---------------------------------------------\n\n" + usuario)
-        print(f"\nSalve o resultado em edicoes/{data.isoformat()}.md")
+        alvo = f"edicoes/{data.isoformat()}.md"
+        print(f"\nSave the result to {alvo}" if cfg["lingua"] == "en" else f"\nSalve o resultado em {alvo}")
         return
 
     print(f"Escrevendo a edição de {data.isoformat()} com {cfg['ia']['modelo']}...")
     texto = conferir(escrever_com_claude(cfg, system, usuario), data)
     EDICOES.mkdir(exist_ok=True)
     destino.write_text(texto, encoding="utf-8")
-    print(f"Edição salva: {destino.relative_to(RAIZ)}")
+    print(f"Saved: {destino.relative_to(RAIZ)}" if cfg["lingua"] == "en"
+          else f"Edição salva: {destino.relative_to(RAIZ)}")
 
 
 if __name__ == "__main__":

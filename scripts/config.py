@@ -1,7 +1,12 @@
-"""Lê o meu-jornal.yaml e confere se está tudo certo.
+"""Lê a configuração do jornal e confere se está tudo certo.
+Reads the newspaper settings and checks them.
 
-Rodar sozinho (`python scripts/config.py`) mostra um resumo da configuração e aponta
-erros de digitação: é o passo "Testar configuração" do tutorial.
+A configuração fica em `meu-jornal.yaml` (português) ou `my-newspaper.yaml` (English).
+Se os dois existirem, vale o `meu-jornal.yaml`: quem vai usar em inglês apaga ele.
+If both exist, `meu-jornal.yaml` wins: English users delete it.
+
+Rodar sozinho (`python scripts/config.py`) mostra um resumo e aponta erros de digitação.
+Run it alone to see a summary and catch typos.
 """
 from __future__ import annotations
 
@@ -13,25 +18,92 @@ from zoneinfo import ZoneInfo
 import yaml
 
 RAIZ = Path(__file__).resolve().parent.parent
-ARQUIVO = RAIZ / "meu-jornal.yaml"
+ARQUIVOS = [RAIZ / "meu-jornal.yaml", RAIZ / "my-newspaper.yaml"]
 
 DIAS_CURTOS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"]
+DAYS_SHORT = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 FONTES = ["classica", "gotica", "cursiva"]
 
+# Chaves em inglês do my-newspaper.yaml -> chaves internas (em português)
+ALIASES = {
+    "newspaper": "jornal", "name": "nome", "motto": "lema", "city": "cidade",
+    "timezone": "fuso_horario", "first_edition": "primeira_edicao", "language": "idioma",
+    "reader": "leitor", "about": "sobre", "likes": "gosta_de", "avoid": "evitar",
+    "heavy_news": "noticias_pesadas", "tone": "tom", "reading_time": "tempo_de_leitura",
+    "sections": "secoes", "title": "titulo", "what_goes_in": "o_que_entra", "days": "dias",
+    "illustration": "ilustracao", "quote_of_the_day": "frase_do_dia",
+    "ai": "ia", "model": "modelo", "effort": "esforco", "web_search": "pesquisar_na_web",
+    "max_searches": "max_pesquisas", "items_per_feed": "noticias_por_feed",
+    "delivery": "entrega", "epub_in_email": "epub_no_email",
+    "look": "visual", "title_font": "fonte_do_nome", "section_font": "fonte_das_secoes",
+    "illustrations": "ilustracoes", "header": "cabecalho", "cover": "capa",
+    "divider": "divisoria", "end": "fim",
+}
+VALORES = {"classic": "classica", "blackletter": "gotica", "script": "cursiva",
+           **dict(zip(DAYS_SHORT, DIAS_CURTOS))}
 
-def carregar(caminho: Path = ARQUIVO) -> dict:
+# Textos que aparecem no jornal, nas duas línguas
+TEXTOS = {
+    "pt": {
+        "dias": ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
+                 "sexta-feira", "sábado", "domingo"],
+        "meses": ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
+                  "agosto", "setembro", "outubro", "novembro", "dezembro"],
+        "edicao_n": "Edição nº {n}", "nesta_edicao": "Nesta edição", "em_cartaz": "Em cartaz",
+        "fim": "Fim da edição. Até amanhã.", "sumario": "Sumário", "lang": "pt-BR",
+        "edicoes": "Edições", "todas": "← Todas as edições", "capa": "Primeira página",
+    },
+    "en": {
+        "dias": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        "meses": ["January", "February", "March", "April", "May", "June", "July",
+                  "August", "September", "October", "November", "December"],
+        "edicao_n": "Edition No. {n}", "nesta_edicao": "In this edition", "em_cartaz": "What's on",
+        "fim": "End of edition. See you tomorrow.", "sumario": "Contents", "lang": "en",
+        "edicoes": "Editions", "todas": "← All editions", "capa": "Front page",
+    },
+}
+
+
+def traduzir_chaves(x):
+    if isinstance(x, dict):
+        return {ALIASES.get(k, k): traduzir_chaves(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [traduzir_chaves(v) for v in x]
+    if isinstance(x, str) and x in VALORES:
+        return VALORES[x]
+    return x
+
+
+def arquivo() -> Path:
+    for a in ARQUIVOS:
+        if a.exists():
+            return a
+    sys.exit("Não achei o meu-jornal.yaml / Could not find my-newspaper.yaml")
+
+
+def lingua_de(idioma: str) -> str:
+    t = (idioma or "").strip().lower()
+    return "en" if t.startswith(("en", "ingl")) else "pt"
+
+
+def carregar(caminho: Path | None = None) -> dict:
+    caminho = caminho or arquivo()
     try:
         cfg = yaml.safe_load(caminho.read_text(encoding="utf-8")) or {}
     except yaml.YAMLError as erro:
-        sys.exit(f"Erro de digitação no {caminho.name}:\n{erro}\n"
-                 "Dica: confira os espaços no começo da linha indicada e se há dois-pontos "
-                 "sem aspas no texto.")
+        sys.exit(f"Erro de digitação / Typo in {caminho.name}:\n{erro}\n"
+                 "Dica: confira os espaços no começo da linha e dois-pontos sem aspas.\n"
+                 "Tip: check the spaces at the start of the line and colons without quotes.")
+    cfg = traduzir_chaves(cfg)
+    ingles = caminho.name == "my-newspaper.yaml"
     j = cfg.setdefault("jornal", {})
-    j.setdefault("nome", "Meu Jornal")
-    j.setdefault("lema", "Notícias · Ideias · Cultura")
+    j.setdefault("idioma", "English" if ingles else "português do Brasil")
+    cfg["lingua"] = lingua_de(j["idioma"])
+    en = cfg["lingua"] == "en"
+    j.setdefault("nome", "My Newspaper" if en else "Meu Jornal")
+    j.setdefault("lema", "News · Ideas · Culture" if en else "Notícias · Ideias · Cultura")
     j.setdefault("cidade", "")
-    j.setdefault("fuso_horario", "America/Sao_Paulo")
-    j.setdefault("idioma", "português do Brasil")
+    j.setdefault("fuso_horario", "America/New_York" if en else "America/Sao_Paulo")
     cfg.setdefault("leitor", {})
     cfg.setdefault("secoes", [])
     ia = cfg.setdefault("ia", {})
@@ -49,7 +121,12 @@ def carregar(caminho: Path = ARQUIVO) -> dict:
     v.setdefault("fonte_das_secoes", "classica")
     v["ilustracoes"] = {k: (v.get("ilustracoes") or {}).get(k) or ""
                         for k in ("cabecalho", "capa", "fim", "divisoria")}
+    cfg["arquivo"] = caminho.name
     return cfg
+
+
+def textos(cfg: dict) -> dict:
+    return TEXTOS[cfg["lingua"]]
 
 
 def hoje(cfg: dict) -> dt.date:
@@ -62,56 +139,74 @@ def secoes_do_dia(cfg: dict, data: dt.date) -> list[dict]:
 
 
 def problemas(cfg: dict) -> list[str]:
+    en = cfg["lingua"] == "en"
     erros = []
+
+    def erro(pt: str, ing: str) -> None:
+        erros.append(ing if en else pt)
+
     try:
         ZoneInfo(cfg["jornal"]["fuso_horario"])
     except Exception:  # noqa: BLE001
-        erros.append(f"fuso_horario desconhecido: {cfg['jornal']['fuso_horario']}")
+        tz = cfg["jornal"]["fuso_horario"]
+        erro(f"fuso_horario desconhecido: {tz}", f"unknown timezone: {tz}")
     if not cfg["secoes"]:
-        erros.append("nenhuma seção em 'secoes'")
+        erro("nenhuma seção em 'secoes'", "no sections under 'sections'")
+    dias_validos = ", ".join(DAYS_SHORT if en else DIAS_CURTOS)
     for i, s in enumerate(cfg["secoes"], 1):
         if not isinstance(s, dict) or not s.get("titulo"):
-            erros.append(f"a seção nº {i} está sem 'titulo'")
+            erro(f"a seção nº {i} está sem 'titulo'", f"section #{i} has no 'title'")
             continue
+        t = s["titulo"]
         for d in s.get("dias") or []:
             if d not in DIAS_CURTOS:
-                erros.append(f"seção '{s['titulo']}': dia '{d}' inválido (use {', '.join(DIAS_CURTOS)})")
+                erro(f"seção '{t}': dia '{d}' inválido (use {dias_validos})",
+                     f"section '{t}': invalid day '{d}' (use {dias_validos})")
         if s.get("ilustracao") and not (RAIZ / str(s["ilustracao"])).exists():
-            erros.append(f"seção '{s['titulo']}': não achei a ilustração {s['ilustracao']}")
+            erro(f"seção '{t}': não achei a ilustração {s['ilustracao']}",
+                 f"section '{t}': illustration not found: {s['ilustracao']}")
         for f in s.get("feeds") or []:
             if not str(f).startswith("http"):
-                erros.append(f"seção '{s['titulo']}': feed sem http: {f}")
+                erro(f"seção '{t}': feed sem http: {f}", f"section '{t}': feed without http: {f}")
     for k in ("fonte_do_nome", "fonte_das_secoes"):
         if cfg["visual"][k] not in FONTES:
-            erros.append(f"visual.{k} deve ser {', '.join(FONTES)}")
+            erro(f"visual.{k} deve ser classica, gotica ou cursiva",
+                 "look fonts must be classic, blackletter or script")
     for k, arq in cfg["visual"]["ilustracoes"].items():
         if arq and not (RAIZ / arq).exists():
-            erros.append(f"visual.ilustracoes.{k}: não achei o arquivo {arq}")
+            erro(f"visual.ilustracoes.{k}: não achei o arquivo {arq}",
+                 f"look.illustrations: file not found: {arq}")
     if cfg["ia"]["esforco"] not in ("low", "medium", "high", "xhigh", "max"):
-        erros.append("ia.esforco deve ser low, medium ou high")
+        erro("ia.esforco deve ser low, medium ou high", "ai.effort must be low, medium or high")
     return erros
 
 
 def main() -> None:
     cfg = carregar()
+    en = cfg["lingua"] == "en"
     j = cfg["jornal"]
-    print(f"Jornal: {j['nome']}  ({j['lema']})")
-    print(f"Leitor: {cfg['leitor'].get('nome', '?')}  ·  Fuso: {j['fuso_horario']}")
-    print("Seções:")
+    dias = DAYS_SHORT if en else DIAS_CURTOS
+    print(f"{'Settings file' if en else 'Arquivo'}: {cfg['arquivo']}")
+    print(f"{'Newspaper' if en else 'Jornal'}: {j['nome']}  ({j['lema']})  ·  {j['idioma']}")
+    print(f"{'Reader' if en else 'Leitor'}: {cfg['leitor'].get('nome', '?')}  ·  "
+          f"{'Timezone' if en else 'Fuso'}: {j['fuso_horario']}")
+    print("Sections:" if en else "Seções:")
     for s in cfg["secoes"]:
-        dias = ", ".join(s.get("dias") or []) or "todo dia"
-        print(f"  - {s.get('titulo')}  [{dias}]  {len(s.get('feeds') or [])} feed(s)")
+        quando = ", ".join(dias[DIAS_CURTOS.index(d)] if d in DIAS_CURTOS else d
+                           for d in s.get("dias") or []) or ("every day" if en else "todo dia")
+        print(f"  - {s.get('titulo')}  [{quando}]  {len(s.get('feeds') or [])} feed(s)")
     ent = [k for k in ("kindle", "email", "site") if cfg["entrega"][k]]
-    print(f"Entrega: {', '.join(ent) or 'nenhuma (só gera os arquivos)'}")
-    print(f"IA: {cfg['ia']['modelo']}, esforço {cfg['ia']['esforco']}, "
-          f"busca na web {'ligada' if cfg['ia']['pesquisar_na_web'] else 'desligada'}")
+    nada = "none (files only)" if en else "nenhuma (só gera os arquivos)"
+    print(f"{'Delivery' if en else 'Entrega'}: {', '.join(ent) or nada}")
+    print(f"AI/IA: {cfg['ia']['modelo']}, effort {cfg['ia']['esforco']}, "
+          f"web search {'on' if cfg['ia']['pesquisar_na_web'] else 'off'}")
     erros = problemas(cfg)
     if erros:
-        print("\nPROBLEMAS ENCONTRADOS:")
+        print("\nPROBLEMS FOUND:" if en else "\nPROBLEMAS ENCONTRADOS:")
         for e in erros:
             print(f"  ✗ {e}")
         sys.exit(1)
-    print("\nConfiguração OK ✓")
+    print("\nSettings OK ✓" if en else "\nConfiguração OK ✓")
 
 
 if __name__ == "__main__":

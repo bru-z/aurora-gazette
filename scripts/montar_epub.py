@@ -43,10 +43,8 @@ VISUAL = CFG["visual"]
 ILUS = VISUAL["ilustracoes"]
 ILUSTRACAO_DA_SECAO = {str(s.get("titulo", "")).strip(): s.get("ilustracao")
                        for s in CFG["secoes"] if isinstance(s, dict) and s.get("ilustracao")}
-DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
-        "sexta-feira", "sábado", "domingo"]
-MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
-         "agosto", "setembro", "outubro", "novembro", "dezembro"]
+TX = config.textos(CFG)
+DIAS, MESES = TX["dias"], TX["meses"]
 USER_AGENT = "MeuJornalPessoal/1.0 (jornal pessoal; montagem de EPUB)"
 MAX_IMAGEM = (1000, 1300)
 LIMITE_DOWNLOAD = 20 * 1024 * 1024
@@ -91,13 +89,22 @@ def ler_edicao(caminho: Path) -> tuple[dict, str]:
 
 
 def linha_da_data(data: dt.date) -> str:
-    texto = (f"{DIAS[data.weekday()]}, {data.day} de "
-             f"{MESES[data.month - 1]} de {data.year}")
+    if CFG["lingua"] == "en":
+        texto = f"{DIAS[data.weekday()]}, {MESES[data.month - 1]} {data.day}, {data.year}"
+    else:
+        texto = (f"{DIAS[data.weekday()]}, {data.day} de "
+                 f"{MESES[data.month - 1]} de {data.year}")
     texto = f"{CIDADE}, {texto}" if CIDADE else texto[0].upper() + texto[1:]
     numero = (data - PRIMEIRA_EDICAO).days + 1 if PRIMEIRA_EDICAO else 0
     if numero >= 1:
-        texto += f" · Edição nº {numero}"
+        texto += " · " + TX["edicao_n"].format(n=numero)
     return texto
+
+
+def data_curta(data: dt.date) -> str:
+    if CFG["lingua"] == "en":
+        return f"{MESES[data.month - 1]} {data.day}, {data.year}"
+    return f"{data.day:02d}/{data.month:02d}/{data.year}"
 
 
 def slug(texto: str) -> str:
@@ -379,7 +386,7 @@ def desenhar_capa(meta: dict, destino: Path, secoes: list[str] | None = None,
             y += 36
             f_sec = fonte(FONTE_REGULAR, int(30 * escala))
             texto = "  ·  ".join(secoes)
-            d.text((larg / 2, y), "NESTA EDIÇÃO", font=fonte(FONTE_NEGRITO, int(28 * escala)),
+            d.text((larg / 2, y), TX["nesta_edicao"].upper(), font=fonte(FONTE_NEGRITO, int(28 * escala)),
                    fill=0, anchor="mt")
             y += int(46 * escala)
             for linha in quebrar(texto, f_sec, larg - 2 * margem, d):
@@ -473,7 +480,7 @@ def preparar_corpo(corpo: str, pasta: Path) -> tuple[str, list[tuple[str, str]]]
             i += 1
             continue
         if linha.strip() in ("::: em-cartaz", "::: {.em-cartaz}"):
-            saida += ["::: em-cartaz", "", "::: em-cartaz-titulo", "Em cartaz", ":::", ""]
+            saida += ["::: em-cartaz", "", "::: em-cartaz-titulo", TX["em_cartaz"], ":::", ""]
             i += 1
             continue
         if linha.startswith("## "):
@@ -504,7 +511,7 @@ def capa_em_markdown(meta: dict, secoes: list[tuple[str, str]],
         return str(t).replace("[", "\\[").replace("]", "\\]")
 
     partes = [
-        "# Primeira página {#capa .oculto}",
+        f"# {TX['capa']} {{#capa .oculto}}",
         "",
         "::: capa",
         "",
@@ -543,7 +550,7 @@ def capa_em_markdown(meta: dict, secoes: list[tuple[str, str]],
             partes += ["::: autor", f"— {esc(frase['autor'])}", ":::"]
         partes += [":::", ""]
     if secoes:
-        partes += ["::: sumario", "", "::: sumario-titulo", "Nesta edição", ":::", ""]
+        partes += ["::: sumario", "", "::: sumario-titulo", TX["nesta_edicao"], ":::", ""]
         for titulo, ident in secoes:
             partes += [f"- [{esc(titulo)}](#{ident})"]
         partes += ["", ":::", ""]
@@ -569,19 +576,19 @@ def montar(caminho: Path, pasta_saida: Path) -> Path:
         desenhar_capa(meta, tmp / "capa.jpg", [t for t, _ in secoes],
                       (tmp / foto[0], foto[1]) if foto else None)
         fim = "\n\n::: fim\n" + "\n".join(bloco_ilustracao(ilustracao(ILUS.get("fim")), tmp, "vinheta"))
-        fim += "\n\nFim da edição. Até amanhã.\n:::\n"
+        fim += f"\n\n{TX['fim']}\n:::\n"
         (tmp / "edicao.md").write_text(capa_em_markdown(meta, secoes, foto) + "\n" + corpo + fim,
                                        encoding="utf-8")
-        titulo = f"{NOME}, {data.day:02d}/{data.month:02d}/{data.year}"
+        titulo = f"{NOME}, {data_curta(data)}"
         metadados = {
             "title": titulo,
             "author": NOME,
-            "lang": "pt-BR",
+            "lang": TX["lang"],
             "date": data.isoformat(),
             "identifier": [{"scheme": "URN", "text": f"urn:{slug(NOME)}:{data.isoformat()}"}],
             "publisher": NOME,
             "description": linha_da_data(data),
-            "toc-title": "Sumário",
+            "toc-title": TX["sumario"],
         }
         (tmp / "meta.yaml").write_text(yaml.safe_dump(metadados, allow_unicode=True),
                                        encoding="utf-8")

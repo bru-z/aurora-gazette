@@ -1,5 +1,7 @@
 # Tutorial: monte o seu jornal pessoal feito com IA
 
+*English version: [TUTORIAL.en.md](TUTORIAL.en.md)*
+
 Todo dia de manhã, um jornal só seu, com os assuntos de que você gosta, escrito e resumido
 por IA e entregue onde você preferir: **no Kindle**, **no e-mail** (para ler no celular) e/ou
 **numa página na web**. Este tutorial leva você do zero até o primeiro jornal, sem precisar
@@ -86,6 +88,9 @@ GitHub e Gmail são gratuitos para esse uso.
    - **Public** (público): qualquer pessoa com o link pode ver os arquivos e as edições. Use
      se quiser o site gratuito.
 4. Clique em **Create repository**. Pronto: a partir daqui, tudo acontece na **sua** cópia.
+
+> O modelo funciona em português e em inglês. O arquivo `my-newspaper.yaml` é a configuração
+> em inglês: pode ignorar ou apagar. Enquanto o `meu-jornal.yaml` existir, vale ele.
 
 > Sem o botão "Use this template"? Use **Fork** (canto superior direito). Num fork, abra a
 > aba **Actions** e clique em **I understand my workflows, go ahead and enable them**.

@@ -1,5 +1,7 @@
 # Formato de uma edição
 
+*In English: [FORMAT.en.md](FORMAT.en.md)*
+
 Cada edição é um arquivo `edicoes/AAAA-MM-DD.md`. A IA escreve nesse formato sozinha; este
 guia serve para quem quiser escrever ou corrigir uma edição à mão. Veja
 `exemplos/2027-01-04.md` como exemplo completo.
