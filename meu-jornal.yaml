@@ -8,7 +8,7 @@
 #   - Linhas que começam com # são comentários: a máquina ignora.
 #   - Respeite os espaços no começo das linhas (use espaços, nunca TAB).
 #   - Texto com dois-pontos ou aspas: coloque entre aspas "assim: ok".
-#   - Depois de salvar, rode "Testar configuração" (veja o TUTORIAL.md, passo 6).
+#   - Depois de salvar, rode o jornal: a etapa "Conferir a configuração" aponta erros (TUTORIAL.md, passo 6).
 # =============================================================================
 
 jornal:
@@ -79,7 +79,7 @@ secoes:
 
 # Como a IA trabalha (só vale para o caminho "API", veja o TUTORIAL).
 ia:
-  modelo: "claude-opus-5-5"   # troque por "claude-sonnet-5-5" para gastar cerca de metade
+  modelo: "claude-opus-5-6"   # troque por "claude-sonnet-5-6" para gastar cerca de metade
   esforco: "medium"           # low, medium ou high: quanto a IA pensa antes de escrever
   pesquisar_na_web: true      # deixa a IA buscar na web além dos feeds (custa um pouco mais)
   max_pesquisas: 8            # limite de buscas na web por edição

@@ -1,3 +1,5 @@
+# Aurora Gazette · Copyright (c) 2026 Bru Z. · https://github.com/bru-z/aurora-gazette
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Busca as notícias recentes dos feeds RSS de cada seção.
 
 Uso: python scripts/coletar_feeds.py [-o coleta.json]
@@ -59,7 +61,7 @@ def coletar(cfg: dict, horas: int = 36) -> dict:
         for url in s.get("feeds") or []:
             try:
                 novos = ler_feed(url, desde, maximo)
-                print(f"  {s['titulo']}: {len(novos):2d} de {url}")
+                print(f"  {s['titulo']}: {len(novos):2d} de {url}", file=sys.stderr)
                 itens += novos
             except Exception as erro:  # noqa: BLE001
                 print(f"::warning::Feed não abriu ({url}): {erro}", file=sys.stderr)

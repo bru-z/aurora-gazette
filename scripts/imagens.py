@@ -1,3 +1,5 @@
+# Aurora Gazette · Copyright (c) 2026 Bru Z. · https://github.com/bru-z/aurora-gazette
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Tratamento das imagens para o Kindle: tons de cinza, fundo liso transparente e moldura."""
 from __future__ import annotations
 

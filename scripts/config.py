@@ -1,3 +1,5 @@
+# Aurora Gazette · Copyright (c) 2026 Bru Z. · https://github.com/bru-z/aurora-gazette
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Lê a configuração do jornal e confere se está tudo certo.
 Reads the newspaper settings and checks them.
 
@@ -107,7 +109,7 @@ def carregar(caminho: Path | None = None) -> dict:
     cfg.setdefault("leitor", {})
     cfg.setdefault("secoes", [])
     ia = cfg.setdefault("ia", {})
-    ia.setdefault("modelo", "claude-opus-5-5")
+    ia.setdefault("modelo", "claude-opus-5-6")
     ia.setdefault("esforco", "medium")
     ia.setdefault("pesquisar_na_web", True)
     ia.setdefault("max_pesquisas", 8)

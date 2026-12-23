@@ -39,6 +39,9 @@ concurrency:
 
 jobs:
   jornal:
+    # O repositório modelo não roda sozinho todo dia; a sua cópia roda.
+    # The template repository doesn't run daily by itself; your copy does.
+    if: github.event_name != 'schedule' || github.repository != 'bru-z/aurora-gazette'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     outputs:

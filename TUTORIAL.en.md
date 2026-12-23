@@ -64,8 +64,8 @@ You only touch **one file**, `my-newspaper.yaml`, which says who you are and wha
 
 - **Path A, API key** (fully automatic): you pay for what you use, with prepaid credits on
   Anthropic's platform. An edition of about 15 minutes of reading costs on average
-  **roughly US$ 0.20 to 0.60 with the `claude-opus-5-5` model** (the default), or about half
-  that with `claude-sonnet-5-5`. That is around US$ 6 to 18 a month with Opus. These are
+  **roughly US$ 0.20 to 0.60 with the `claude-opus-5-6` model** (the default), or about half
+  that with `claude-sonnet-5-6`. That is around US$ 6 to 18 a month with Opus. These are
   estimates: the real cost depends on the size of your newspaper, how many feeds you use and
   how many web searches the AI makes. You can set a spending limit and see each day's usage.
 - **Path B, a Claude subscription** (Pro, Max, Team or Enterprise): if you already subscribe,
@@ -412,7 +412,7 @@ divider and end illustrations appear on the Kindle.
 - **Asking the AI to change it for you**: open your repository in
   [Claude Code](https://claude.ai/code) and ask in plain English ("add a chess section on
   Sundays", "make the email font bigger").
-- **Spending less** (path A): switch the model to `claude-sonnet-5-5`, lower `max_searches` or
+- **Spending less** (path A): switch the model to `claude-sonnet-5-6`, lower `max_searches` or
   turn `web_search` off.
 - **Colors and spacing**: for the email and site they're in `estilo/web.css`; for the Kindle,
   in `estilo/jornal.css`.
@@ -472,3 +472,5 @@ Folder and code names are in Portuguese (the project started in Brazil), but you
 
 Old Standard, UnifrakturMaguntia and Pinyon Script fonts, under the SIL Open Font License (see
 `fontes/`).
+
+Created by [Bru Z.](https://github.com/bru-z), for noncommercial use (see [`LICENSE`](LICENSE)).

@@ -64,8 +64,8 @@ Você só mexe em **um arquivo**, o `meu-jornal.yaml`, que diz quem você é e d
 
 - **Caminho A, chave da API** (o mais automático): você paga pelo uso, com créditos
   pré-pagos na plataforma da Anthropic. Uma edição de uns 15 minutos de leitura custa, em
-  média, **algo entre US$ 0,20 e US$ 0,60 com o modelo `claude-opus-5-5`** (o padrão), ou
-  mais ou menos a metade com o `claude-sonnet-5-5`. Isso dá por volta de US$ 6 a 18 por mês
+  média, **algo entre US$ 0,20 e US$ 0,60 com o modelo `claude-opus-5-6`** (o padrão), ou
+  mais ou menos a metade com o `claude-sonnet-5-6`. Isso dá por volta de US$ 6 a 18 por mês
   com o Opus. São estimativas: o valor real depende do tamanho do jornal, de quantos feeds
   você usa e de quantas buscas na web a IA faz. Você define um limite de gasto e vê o
   consumo de cada dia no painel.
@@ -410,7 +410,7 @@ da divisória e do fim aparecem no Kindle.
 - **Pedir para a IA mudar por você**: abra o seu repositório no
   [Claude Code](https://claude.ai/code) e peça em português ("acrescente uma seção de
   xadrez aos domingos", "deixe o e-mail com letra maior").
-- **Gastar menos** (caminho A): troque o modelo por `claude-sonnet-5-5`, diminua o
+- **Gastar menos** (caminho A): troque o modelo por `claude-sonnet-5-6`, diminua o
   `max_pesquisas` ou desligue `pesquisar_na_web`.
 - **Cores e espaçamentos**: os do e-mail e do site estão em `estilo/web.css`; os do Kindle,
   em `estilo/jornal.css`.
@@ -467,3 +467,5 @@ Algumas ideias de seções, para inspirar:
 
 Fontes Old Standard, UnifrakturMaguntia e Pinyon Script, sob a SIL Open Font License (ver
 `fontes/`).
+
+Projeto criado por [Bru Z.](https://github.com/bru-z), para uso não comercial (ver [`LICENSE`](LICENSE)).

@@ -1,3 +1,5 @@
+# Aurora Gazette · Copyright (c) 2026 Bru Z. · https://github.com/bru-z/aurora-gazette
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Escreve a edição do dia com o Claude, a partir do meu-jornal.yaml e dos feeds RSS.
 
 Uso:
