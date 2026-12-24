@@ -1,0 +1,71 @@
+# Ready-made example: technology and career
+# To use it, copy everything into your `my-newspaper.yaml` and change whatever you like.
+# PERSONALIZE.en.md explains what each field does.
+
+newspaper:
+  name: "Bytes & Coffee"
+  motto: "Technology · AI · Career"
+  city: "Austin"
+  timezone: "America/Chicago"
+  language: "English"
+
+reader:
+  name: "Alex"
+  about: >
+    Alex works in IT support, is learning to code in Python and wants to change fields
+    next year.
+  likes:
+    - AI that helps at work
+    - online safety
+    - programming for beginners
+  avoid:
+    - rumors about new phones
+    - cryptocurrencies
+  heavy_news: "Only the essentials, in one line."
+  tone: "direct and upbeat, no jargon"
+  reading_time: "10 minutes"
+
+sections:
+  - title: What changed in tech
+    what_goes_in: 3 to 5 stories, always saying what changes in practice for the people who use it.
+    feeds:
+      - https://www.theverge.com/rss/index.xml
+
+  - title: AI in practice
+    days: [mon, wed, fri]
+    what_goes_in: One way to use AI at work, with a ready-made prompt to copy and try.
+    feeds:
+      - https://www.technologyreview.com/feed/
+
+  - title: Code of the day
+    days: [mon, tue, wed, thu, fri]
+    what_goes_in: A Python trick in up to 8 lines, with each part explained.
+
+  - title: Career
+    days: [tue, thu]
+    what_goes_in: One tip on résumés, interviews or studying for people who want to get into tech.
+    feeds:
+      - https://news.google.com/rss/search?q=entry+level+tech+jobs&hl=en-US&gl=US&ceid=US:en
+
+look:
+  title_font: "classic"
+  section_font: "classic"
+  story_images: "none"
+  illustrations:
+    header: ""
+    cover: ""
+    divider: ""
+    end: ""
+
+ai:
+  model: "claude-opus-5-6"
+  effort: "medium"
+  web_search: true
+  max_searches: 8
+  items_per_feed: 15
+
+delivery:
+  kindle: true
+  email: true
+  site: false
+  epub_in_email: true

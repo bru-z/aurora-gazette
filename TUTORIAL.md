@@ -20,9 +20,8 @@ saber programar. Separe uns 40 minutos para fazer tudo com calma.
 7. [Passo 5: escolha onde quer receber](#passo-5-escolha-onde-quer-receber)
 8. [Passo 6: o primeiro jornal](#passo-6-o-primeiro-jornal)
 9. [Passo 7: o horário da entrega](#passo-7-o-horário-da-entrega)
-10. [Visual e ilustrações](#visual-e-ilustrações)
-11. [Depois: ajustes e ideias](#depois-ajustes-e-ideias)
-12. [Quando algo dá errado](#quando-algo-dá-errado)
+10. [Depois: ajustes e ideias](#depois-ajustes-e-ideias)
+11. [Quando algo dá errado](#quando-algo-dá-errado)
 
 ---
 
@@ -57,12 +56,31 @@ Você só mexe em **um arquivo**, o `meu-jornal.yaml`, que diz quem você é e d
 |---|---|---|
 | Conta no **GitHub** ([github.com](https://github.com)) | Guardar o jornal e rodar a automação | Grátis |
 | Conta no **Gmail** (pode ser a sua) | Enviar o jornal para o Kindle e para o seu e-mail | Grátis |
-| **Claude** (escolha um dos dois caminhos no Passo 3) | A IA que escreve | Veja abaixo |
+| **Claude**, com assinatura paga ou chave da API ([usa outra IA?](#qual-ia-eu-posso-usar)) | A IA que escreve | Veja abaixo |
 | Kindle ou app Kindle (opcional) | Ler no Kindle | — |
 
-**Quanto custa a IA?** Há dois caminhos:
+### Qual IA eu posso usar?
 
-- **Caminho A, chave da API** (o mais automático): você paga pelo uso, com créditos
+O jornal foi feito para o **Claude**. Veja o seu caso antes de começar:
+
+| O que você tem | Funciona? | Como fica |
+|---|---|---|
+| **Assinatura paga do Claude** | ✅ Pronto | Sozinho, todo dia ([caminho B](#caminho-b-tarefa-agendada-com-a-sua-assinatura-do-claude)) |
+| **Chave da API do Claude** | ✅ Pronto | Sozinho, todo dia ([caminho A](#caminho-a-chave-da-api-recomendado-tudo-automático)) |
+| **ChatGPT, Gemini, Grok** ou outra IA de conversa | ⚠️ Com adaptação | Você cola a edição à mão, ou tenta uma tarefa agendada dela ([caminho C](#caminho-c-outra-ia-chatgpt-gemini-grok)) |
+| **Chave da API** da OpenAI, do Google, da xAI ou de outra empresa | ❌ Ainda não | O programa só conversa com a API do Claude |
+
+Só a **escrita** depende da IA. Montar a capa e entregar no Kindle, no e-mail e no site funciona igual
+com qualquer uma: basta a edição chegar na pasta `edicoes/`.
+
+> **Assinatura e chave da API são coisas diferentes.** Pagar o plano mensal de um chat não costuma dar uma
+> chave da API: ela é criada em outro site e cobrada à parte, pelo uso.
+
+### Quanto custa a IA?
+
+Com o Claude, há dois caminhos:
+
+- **Caminho A, chave da API do Claude** (o mais automático): você paga pelo uso, com créditos
   pré-pagos na plataforma da Anthropic. Uma edição de uns 15 minutos de leitura custa, em
   média, **algo entre US$ 0,20 e US$ 0,60 com o modelo `claude-opus-5-6`** (o padrão), ou
   mais ou menos a metade com o `claude-sonnet-5-6`. Isso dá por volta de US$ 6 a 18 por mês
@@ -99,10 +117,13 @@ GitHub e Gmail são gratuitos para esse uso.
 
 ## Passo 2: conte ao jornal quem você é
 
+É aqui que o jornal vira **seu**. Os textos que vêm no arquivo são só um exemplo: troque pelos
+seus interesses.
+
 No seu repositório, clique no arquivo **`meu-jornal.yaml`** e depois no **lápis** (✏️,
 "Edit this file"). Mude o que quiser e, no fim, clique em **Commit changes**.
 
-O arquivo é todo comentado. As partes principais:
+O arquivo é todo comentado. Para começar, três partes bastam:
 
 ### `jornal`: nome e cidade
 
@@ -117,7 +138,7 @@ jornal:
 O nome sai em destaque no alto da capa. O fuso define qual é "hoje"
 (Brasília é `America/Sao_Paulo`; Manaus é `America/Manaus`; Lisboa é `Europe/Lisbon`).
 
-### `leitor`: quem você é
+### `leitor`: quem você é e do que gosta
 
 Esta é a parte que mais faz diferença. Escreva como se estivesse contando a um amigo
 jornalista o que você quer ler:
@@ -134,16 +155,12 @@ leitor:
   evitar:
     - futebol
     - fofoca de celebridade
-  noticias_pesadas: >
-    Guerras e tragédias ficam de fora; só o essencial, em poucas linhas.
-  tom: "claro e leve"
-  tempo_de_leitura: "15 minutos"
 ```
 
 ### `secoes`: as seções do jornal
 
-Cada seção tem um título e uma explicação do que entra nela. Seja específico: "3 notícias
-de tecnologia, sempre dizendo o que muda na prática" funciona melhor que "tecnologia".
+Cada seção tem um título, uma explicação do que entra nela e, se quiser, os sites de onde vêm
+as notícias. Apague as que não combinam com você e crie as suas:
 
 ```yaml
 secoes:
@@ -155,45 +172,14 @@ secoes:
       - https://site-de-receitas.com/feed/
 ```
 
-- **`dias`**: deixe de fora para sair todo dia. Use `seg, ter, qua, qui, sex, sab, dom`.
-- **`ilustracao`**: opcional, uma imagem sua no topo da seção (veja
-  [Visual e ilustrações](#visual-e-ilustrações)).
-- **`feeds`**: endereços de RSS (veja abaixo como achar).
-- **`sites`**: páginas que a IA pode abrir para procurar (útil para agenda cultural).
+### E o resto?
 
-**Seção sem feed também vale!** "Receita do dia", "Uma palavra em inglês por dia", "Neste
-dia na história", "Um poema" ou "Dica de produtividade" não precisam de notícia: a IA escreve
-a partir do que sabe e pesquisa (com a busca na web ligada).
+Para o primeiro jornal, isso basta. Mas dá para mudar muito mais: as **imagens** (as fixas, que
+você escolhe, e as que a IA procura para cada matéria), as **letras**, o tom, o tamanho, a frase
+da capa e onde achar os feeds.
 
-### Como achar o feed RSS de um site
-
-- Tente o endereço do site com `/feed` ou `/rss` no fim (ex.: `https://tecnoblog.net/feed/`).
-- Procure no site um ícone laranja de RSS ou um link "RSS".
-- **Truque do Google Notícias**: para qualquer assunto, use
-  `https://news.google.com/rss/search?q=SEU+ASSUNTO&hl=pt-BR&gl=BR&ceid=BR:pt-419`
-  (troque `SEU+ASSUNTO` por, por exemplo, `jardinagem` ou `"inteligência artificial"`).
-- Newsletters que só chegam por e-mail: muitas têm uma versão web com RSS (as do Substack
-  têm: `https://nome.substack.com/feed`).
-
-Alguns feeds bons para começar:
-
-| Assunto | Feed |
-|---|---|
-| Tecnologia | `https://tecnoblog.net/feed/` |
-| Tecnologia e IA (inglês) | `https://www.technologyreview.com/feed/` |
-| Economia e investimentos | `https://www.infomoney.com.br/feed/` |
-| Mundo | `https://feeds.bbci.co.uk/portuguese/rss.xml` |
-| Programação (inglês) | `https://stackoverflow.blog/feed/`, `https://hnrss.org/best` |
-
-### `frase_do_dia`, `ia`, `entrega` e `visual`
-
-- `frase_do_dia`: se quiser uma frase num quadro na capa, tire o `#` do começo da linha e
-  diga que tipo de frase quer (de um escritor, um provérbio, um versículo...).
-- `ia`: o modelo e quanto ele pensa (só para o caminho A). `pesquisar_na_web: true` deixa
-  a IA buscar além dos feeds.
-- `entrega`: ligue (`true`) ou desligue (`false`) Kindle, e-mail e site.
-- `visual`: as fontes e as ilustrações opcionais (veja
-  [Visual e ilustrações](#visual-e-ilustrações)).
+**👉 O [PERSONALIZAR.md](PERSONALIZAR.md) mostra tudo, com exemplos.** Ele também tem três modelos
+prontos para copiar e um pedido para a IA preencher o arquivo por você, conversando.
 
 > **Cuidado com os espaços.** O YAML usa os espaços do começo da linha para saber o que está
 > dentro do quê. Copie uma seção existente e mude só o texto, que dá certo.
@@ -202,9 +188,11 @@ Alguns feeds bons para começar:
 
 ## Passo 3: escolha quem escreve o jornal (a IA)
 
+Escolha **um** caminho. O A e o B são para o Claude; o C é para quem usa outra IA.
+
 ### Caminho A: chave da API (recomendado: tudo automático)
 
-1. Crie uma conta na plataforma da Anthropic: [platform.claude.com](https://platform.claude.com).
+1. Crie uma conta na plataforma da Anthropic, a empresa que faz o Claude: [platform.claude.com](https://platform.claude.com).
 2. Em **Billing**, coloque créditos (dá para começar com US$ 5) e, se quiser, defina um
    limite de gasto mensal.
 3. Em **API keys**, clique em **Create key**, dê um nome (ex.: "jornal") e **copie a chave**
@@ -238,6 +226,57 @@ Pronto: todo dia, no horário marcado, o próprio GitHub chama a IA, salva a edi
 
 Quando a tarefa salva a edição no repositório, a automação do GitHub monta e entrega
 sozinha. Neste caminho você **não** precisa da `ANTHROPIC_API_KEY`.
+
+### Caminho C: outra IA (ChatGPT, Gemini, Grok...)
+
+> **Atenção:** este caminho não vem pronto. O jeito 1 funcionou num teste curto com o **Grok** e o **Gemini**
+> (dezembro de 2026), mas você repete os passos em cada edição. O ChatGPT e o jeito 2 ainda não foram testados.
+
+**Jeito 1: à mão, com qualquer chat que pesquise na web**
+
+1. Abra um chat novo, com a pesquisa na web ligada, e cole este pedido:
+
+   ```text
+   Escreva a edição de hoje do meu jornal pessoal. Embaixo deste pedido estão dois arquivos:
+   - meu-jornal.yaml: quem eu sou, do que gosto e as seções.
+     Faça só as seções de hoje (veja "dias").
+   - FORMATO.md: o formato do arquivo. Siga exatamente.
+
+   Pesquise na web as notícias das últimas 24 a 48 horas,
+   começando pelos feeds e sites de cada seção.
+   Abra cada link antes de citar. Não invente fato, número, data
+   nem citação: se não confirmou, deixe de fora.
+   Cada matéria tem de 2 a 4 frases e termina com o link da fonte.
+   Imagens: só em domínio público ou com licença livre, e com o crédito.
+   As chamadas da capa falam só de matérias que estão nesta edição.
+   Só ponha frase_do_dia se o meu-jornal.yaml pedir.
+
+   Responda só com o conteúdo do arquivo, dentro de um bloco de código,
+   começando pela linha ---
+   ```
+
+2. Embaixo do pedido, cole o conteúdo do seu `meu-jornal.yaml` e o do [`guia/FORMATO.md`](guia/FORMATO.md).
+3. Leia a resposta e copie o que está dentro do bloco de código. Confira os links e se as chamadas da capa
+   têm matéria lá dentro: a IA às vezes erra nisso.
+4. No seu repositório, abra a pasta **`edicoes`**, clique em **Add file > Create new file**, dê o nome com a
+   data de hoje (`2027-01-04.md`), cole e clique em **Commit changes**.
+
+O GitHub percebe a edição nova, monta e entrega sozinho.
+
+**Jeito 2: automático, se a sua IA tiver tarefas agendadas**
+
+Use o texto de [`rotina/prompt-rotina.md`](rotina/prompt-rotina.md) numa tarefa diária da sua IA. Para dar
+certo, ela precisa conseguir:
+
+- abrir o seu repositório no GitHub e **salvar um arquivo direto no branch `main`**, sem pull request;
+- pesquisar e abrir páginas na web;
+- rodar comandos (Python). Se não rodar, cole nela o pedido do jeito 1;
+- funcionar no horário marcado. Algumas só rodam com o computador ligado.
+
+**E com a chave da API de outra empresa?** Ainda não dá: seria preciso mudar o arquivo
+`scripts/escrever_edicao.py`.
+
+Neste caminho você também **não** precisa da `ANTHROPIC_API_KEY`.
 
 ---
 
@@ -313,7 +352,8 @@ Depois da próxima execução, o endereço aparece em **Settings > Pages** (algo
 4. Confira o Kindle (pode levar alguns minutos para chegar), o e-mail e/ou o site.
 
 No caminho B, rode a tarefa com **Run now** em claude.ai/code/routines: quando ela salvar a
-edição, a execução do GitHub começa sozinha.
+edição, a execução do GitHub começa sozinha. No caminho C, ela começa quando você salva a edição na
+pasta `edicoes`.
 
 > **Testar só a configuração**: se o `meu-jornal.yaml` tiver um erro, o passo "Conferir a
 > configuração" fica vermelho e diz o que arrumar (por exemplo, "a seção nº 3 está sem
@@ -338,67 +378,7 @@ O GitHub às vezes atrasa o início em alguns minutos (em dias cheios, mais). Se
 
 **Caminho B:** o horário é o da tarefa agendada, no seu horário local.
 
----
-
-## Visual e ilustrações
-
-O jornal sai, por padrão, com um visual limpo de jornal clássico: o nome em letra serifada,
-filetes, sumário na capa e uma linha fina entre as matérias. Você pode mudar as fontes e
-colocar as suas próprias ilustrações.
-
-### Fontes
-
-No `meu-jornal.yaml`, em `visual`:
-
-```yaml
-visual:
-  fonte_do_nome: "gotica"      # classica, gotica (de jornal antigo) ou cursiva
-  fonte_das_secoes: "cursiva"  # classica, gotica ou cursiva
-```
-
-### Ilustrações
-
-Todas são opcionais. Para usar:
-
-1. **Escolha as imagens.** Para não ter problema de direitos autorais, use imagens em
-   domínio público ou com licença livre. Bons lugares:
-   - [Wikimedia Commons](https://commons.wikimedia.org) (procure, por exemplo, "vignette",
-     "fleuron", "engraving", "woodcut" ou o tema que quiser; a página de cada arquivo diz a licença);
-   - [Old Book Illustrations](https://www.oldbookillustrations.com) (gravuras de livros antigos);
-   - [The Met Open Access](https://www.metmuseum.org/art/collection/search?showOnly=openAccess) e
-     [Art Institute of Chicago](https://www.artic.edu/collection?is_public_domain=1) (filtrando por domínio público);
-   - ou desenhos seus.
-2. **Prepare.** Funcionam melhor desenhos e gravuras em **PNG com fundo transparente**
-   (ou sobre fundo branco liso, que o jornal deixa transparente sozinho), com uns 400 a
-   1000 pixels de lado. No Kindle tudo vira tons de cinza, então imagens com bom contraste
-   ficam mais bonitas. Para tirar o fundo de uma imagem, sites como
-   [remove.bg](https://www.remove.bg) ajudam.
-3. **Envie para a pasta `ilustracoes/`** do seu repositório: abra a pasta no GitHub e use
-   **Add file > Upload files**. Use nomes simples, sem espaço nem acento (ex.: `passaro.png`).
-4. **Diga onde cada uma entra**, no `meu-jornal.yaml`:
-
-```yaml
-visual:
-  ilustracoes:
-    cabecalho: "ilustracoes/passaro.png"   # dos dois lados do nome (a da direita sai espelhada)
-    capa: "ilustracoes/paisagem.png"       # grande, na capa, abaixo da manchete
-    divisoria: "ilustracoes/ramo.png"      # entre as matérias, no lugar da linha fina
-    fim: "ilustracoes/estrela.png"         # no fim da edição
-
-secoes:
-  - titulo: Tecnologia
-    ilustracao: "ilustracoes/engrenagem.png"   # no topo dessa seção
-```
-
-Deixe `""` (vazio) onde não quiser imagem. Se o caminho estiver errado, o passo "Conferir a
-configuração" avisa qual arquivo não achou.
-
-> Dica: para o cabeçalho, uma figura virada para a direita fica bonita, porque a cópia
-> espelhada do outro lado fica virada para o nome. Para a divisória, uma imagem bem mais
-> larga que alta (um ramo, uma faixa de ornamento) funciona melhor.
-
-As ilustrações do cabeçalho aparecem no Kindle, no e-mail e no site; as da capa, das seções,
-da divisória e do fim aparecem no Kindle.
+**Caminho C:** o jornal sai quando a edição é salva na pasta `edicoes`.
 
 ---
 
@@ -415,17 +395,8 @@ da divisória e do fim aparecem no Kindle.
 - **Cores e espaçamentos**: os do e-mail e do site estão em `estilo/web.css`; os do Kindle,
   em `estilo/jornal.css`.
 
-Algumas ideias de seções, para inspirar:
-
-- **Agenda da sua cidade**: shows, exposições, teatro e feiras (coloque os sites dos lugares
-  em `sites` e peça um quadro "Em cartaz").
-- **Neste dia na história**, **Uma palavra em outra língua**, **Uma receita da estação**,
-  **Dica de produtividade**, **Um poema**, **Curiosidade de ciência**.
-- **Folhetim**: um livro em domínio público contado em capítulos, um por dia, como nos
-  jornais antigos.
-- **Desafio do dia**: uma charada, uma palavra cruzada pequena ou um problema de xadrez (o
-  EPUB desenha o tabuleiro; veja `guia/FORMATO.md`).
-- **Esporte do seu time**, **Clima da semana**, **Lançamentos de livros**.
+**Quer mudar mais coisas?** Imagens, letras, seções novas e modelos prontos estão no
+[PERSONALIZAR.md](PERSONALIZAR.md).
 
 ---
 
@@ -434,7 +405,9 @@ Algumas ideias de seções, para inspirar:
 | O que aconteceu | O que fazer |
 |---|---|
 | O passo "Conferir a configuração" ficou vermelho | Leia a mensagem: ela diz a linha ou a seção com problema. Quase sempre é espaço a mais/a menos ou dois-pontos sem aspas. |
-| "Sem o segredo ANTHROPIC_API_KEY" | Caminho A: crie o segredo (Passo 3). Caminho B: é normal, ignore. |
+| "Sem o segredo ANTHROPIC_API_KEY" | Caminho A: crie o segredo (Passo 3). Caminhos B e C: é normal, ignore. |
+| "não é um modelo do Claude" | O campo `modelo` só aceita modelos do Claude. Para usar outra IA, siga o caminho C (Passo 3). |
+| "falta o cabeçalho YAML" (caminho C) | A edição precisa começar pela linha `---`. Apague o que a IA escreveu antes dela, como "```" ou "Aqui está". |
 | Erro de crédito/billing da API | Coloque créditos na plataforma da Anthropic. |
 | "O e-mail recusou o login" | A `GMAIL_SENHA_APP` precisa ser a senha de app de 16 letras, não a senha normal. Confira também a verificação em duas etapas. |
 | Execução verde, mas nada no Kindle | Confira se o Gmail está na lista de e-mails aprovados da Amazon (Passo 5) e se o `KINDLE_EMAIL` está certo. A entrega pode levar até uns 10 minutos. |
@@ -452,15 +425,16 @@ Algumas ideias de seções, para inspirar:
 | Arquivo ou pasta | O que é |
 |---|---|
 | `meu-jornal.yaml` | **A sua configuração** (o único arquivo que você precisa mudar) |
+| `PERSONALIZAR.md` | Tudo o que dá para mudar, com exemplos |
 | `edicoes/` | Todas as edições, uma por dia (`AAAA-MM-DD.md`) |
-| `exemplos/` | Uma edição de exemplo |
+| `exemplos/` | Uma edição de exemplo e, em `modelos/`, três configurações prontas |
 | `prompts/regras.md` | As regras gerais que a IA segue (fontes, imagens, formato) |
-| `rotina/prompt-rotina.md` | O texto da tarefa agendada (caminho B) |
+| `rotina/prompt-rotina.md` | O texto da tarefa agendada (caminhos B e C) |
 | `guia/FORMATO.md` | O formato de uma edição, para quem quiser escrever à mão |
 | `scripts/` | Os programas: ler feeds, escrever com a IA, montar o EPUB e o e-mail, enviar |
 | `estilo/` | O visual (Kindle e e-mail/site) |
-| `ilustracoes/` | As suas ilustrações (opcional) |
-| `fontes/` | As fontes do jornal, todas de licença livre |
+| `ilustracoes/` | As imagens fixas do jornal: quatro gravuras de exemplo e as que você enviar |
+| `fontes/` | As letras do jornal, todas de licença livre |
 | `.github/workflows/jornal.yml` | A automação diária do GitHub |
 
 ## Créditos

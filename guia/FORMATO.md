@@ -2,8 +2,8 @@
 
 *In English: [FORMAT.en.md](FORMAT.en.md)*
 
-Cada edição é um arquivo `edicoes/AAAA-MM-DD.md`. A IA escreve nesse formato sozinha; este
-guia serve para quem quiser escrever ou corrigir uma edição à mão. Veja
+Cada edição é um arquivo `edicoes/AAAA-MM-DD.md`. No caminho automático, a IA já
+escreve nesse formato; este guia serve para outra IA ou para quem quiser escrever ou corrigir à mão. Veja
 `exemplos/2027-01-04.md` como exemplo completo.
 
 ## Cabeçalho (obrigatório)
@@ -49,6 +49,7 @@ Numa linha sozinha, com linha em branco antes e depois:
 No Kindle, a imagem é baixada, fica em tons de cinza e ganha uma moldura clássica (pinturas
 e fotos) ou entra sem fundo (gravuras e desenhos em fundo claro). Para escolher, ponha
 `{.moldura}` ou `{.recorte}` logo depois do `)`. Logotipo: `{.logo}` (sai pequeno).
+No Wikimedia Commons, use o arquivo original ou a miniatura de 960px.
 Se a imagem não baixar, ela só fica de fora. Use só imagens de domínio público ou licença
 aberta (Wikimedia Commons, The Met Open Access, Art Institute of Chicago, Cleveland Museum of Art).
 

@@ -1,8 +1,10 @@
 # =============================================================================
 #  MEU JORNAL: a configuração do seu jornal pessoal
 # =============================================================================
-#  Este é o único arquivo que você PRECISA mudar. Ele diz à IA quem você é, do que
-#  gosta, quais seções o jornal tem e como ele chega até você.
+#  Este é o único arquivo que você PRECISA mudar. Tudo aqui é só um exemplo: troque pelos
+#  SEUS interesses, SUAS seções, os sites de onde vêm as notícias, as imagens e as letras.
+#
+#  O PERSONALIZAR.md explica cada parte, com exemplos, e tem três modelos prontos para copiar.
 #
 #  Regras rápidas para editar sem quebrar nada:
 #   - Linhas que começam com # são comentários: a máquina ignora.
@@ -43,7 +45,7 @@ leitor:
 #   dias:        opcional. Só nesses dias da semana (seg, ter, qua, qui, sex, sab, dom)
 #   feeds:       opcional. Endereços de RSS de onde vêm as notícias dessa seção.
 #   sites:       opcional. Páginas que a IA pode abrir para procurar (agenda, blogs etc.)
-#   ilustracao:  opcional. Uma imagem sua no topo da seção (veja "Ilustrações" no TUTORIAL)
+#   ilustracao:  opcional. Uma imagem fixa sua no topo da seção, ex.: "ilustracoes/rosa.png"
 secoes:
   - titulo: Destaques do dia
     o_que_entra: As 3 notícias mais importantes de todas as outras seções, 2 a 3 linhas cada.
@@ -77,7 +79,8 @@ secoes:
 # Uma frase em destaque na capa. Para ter, tire o # do começo da linha e descreva o tipo de frase.
 # frase_do_dia: "uma frase curta e inspiradora de um escritor ou pensador conhecido, com o autor"
 
-# Como a IA trabalha (só vale para o caminho "API", veja o TUTORIAL).
+# Como a IA trabalha (só vale para o caminho A, a chave da API do Claude; veja o TUTORIAL).
+# O modelo precisa ser do Claude. Usa ChatGPT, Gemini ou Grok? Deixe como está e siga o caminho C.
 ia:
   modelo: "claude-opus-5-6"   # troque por "claude-sonnet-5-6" para gastar cerca de metade
   esforco: "medium"           # low, medium ou high: quanto a IA pensa antes de escrever
@@ -92,12 +95,19 @@ entrega:
   site: false      # página na web com todas as edições (GitHub Pages; veja o TUTORIAL)
   epub_no_email: true   # junto do e-mail, anexar o EPUB (abre em Apple Livros, Google Play Livros...)
 
-# Visual (veja "Visual e ilustrações" no TUTORIAL)
+# A cara do jornal: letras e imagens (passo a passo no PERSONALIZAR.md)
 visual:
-  fonte_do_nome: "classica"     # classica, gotica (de jornal antigo) ou cursiva
-  fonte_das_secoes: "classica"  # classica, gotica ou cursiva
-  ilustracoes:                  # todas opcionais: ponha o caminho de uma imagem sua
+  fonte_do_nome: "classica"     # a letra do nome: classica, gotica (de jornal antigo) ou cursiva
+  fonte_das_secoes: "classica"  # a letra das seções: classica, gotica ou cursiva
+
+  # Imagens DAS MATÉRIAS: a IA procura a cada dia, conforme o assunto (só domínio público ou
+  # licença livre). Diga do seu jeito o que prefere: "uma em cada matéria", "só pinturas", "nenhuma".
+  imagens_das_materias: "algumas, quando ajudarem a entender o assunto"
+
+  # Imagens FIXAS: você escolhe, e elas aparecem em toda edição. Todas opcionais.
+  # Para testar, já vêm na pasta: busto-davi.png, rosa.png, sol.png e friso-rosas.png.
+  ilustracoes:
     cabecalho: ""               # dos dois lados do nome do jornal (ex.: "ilustracoes/passaro.png")
-    capa: ""                    # grande, na capa, abaixo da manchete
+    capa: ""                    # grande, na capa, abaixo da manchete (ex.: "ilustracoes/busto-davi.png")
     divisoria: ""               # entre as matérias (sem nada, fica uma linha fina)
     fim: ""                     # no fim da edição

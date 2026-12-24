@@ -3,6 +3,9 @@
 Copy the text below the line and paste it into the instructions field of the scheduled task at
 <https://claude.ai/code/routines>. Replace `YOUR-USERNAME/YOUR-REPOSITORY` with yours.
 
+Written for Claude. For another AI, first check what it must be able to do, in
+[path C of the tutorial](../TUTORIAL.en.md#path-c-another-ai-chatgpt-gemini-grok).
+
 ---
 
 You will write today's edition of my personal newspaper and save it to the GitHub repository

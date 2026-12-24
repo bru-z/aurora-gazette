@@ -1,0 +1,75 @@
+# Modelo pronto: arte e história
+# Para usar, copie tudo para o seu `meu-jornal.yaml` e troque o que quiser.
+# O que cada campo faz está no PERSONALIZAR.md.
+
+jornal:
+  nome: "Caderno de Arte"
+  lema: "Museus · História · Livros"
+  cidade: "Curitiba"
+  fuso_horario: "America/Sao_Paulo"
+  idioma: "português do Brasil"
+
+leitor:
+  nome: "Clara"
+  sobre: >
+    Clara dá aula de história, visita museus sempre que viaja e gosta de entender
+    o que está vendo, sem precisar de um dicionário ao lado.
+  gosta_de:
+    - escultura clássica e pintura do Renascimento
+    - exposições em museus do Brasil
+    - histórias de bastidores de obras famosas
+  evitar:
+    - leilões e preço de obras
+    - política partidária
+  noticias_pesadas: "Guerras e crimes ficam de fora."
+  tom: "culto, mas simples, como uma boa guia de museu"
+  tempo_de_leitura: "12 minutos"
+
+secoes:
+  - titulo: Obra do dia
+    ilustracao: "ilustracoes/sol.png"
+    o_que_entra: >
+      Uma obra de arte por dia: quem fez, quando, o que olhar nela primeiro e por que
+      importa. Sempre com a imagem da obra e o nome do museu onde ela está.
+
+  - titulo: Exposições
+    dias: [qui, sex, sab]
+    o_que_entra: >
+      2 a 4 exposições abertas em Curitiba e em São Paulo, no quadro "Em cartaz", com
+      local e datas conferidas no site do museu.
+    feeds:
+      - https://news.google.com/rss/search?q=exposi%C3%A7%C3%A3o+museu&hl=pt-BR&gl=BR&ceid=BR:pt-419
+    sites:
+      - https://masp.org.br/exposicoes
+
+  - titulo: Neste dia na história
+    o_que_entra: Um fato histórico ligado à arte ou aos livros que aconteceu nesta data, com um retrato ou uma gravura da época.
+
+  - titulo: Para ler com calma
+    dias: [dom]
+    o_que_entra: Um texto mais longo sobre um artista ou um movimento, com 2 ou 3 imagens.
+
+frase_do_dia: "uma frase curta de um artista ou escritor, com o autor e a obra"
+
+visual:
+  fonte_do_nome: "gotica"
+  fonte_das_secoes: "classica"
+  imagens_das_materias: "uma em cada matéria, de preferência a própria obra; também pinturas, gravuras e retratos antigos"
+  ilustracoes:
+    cabecalho: ""
+    capa: "ilustracoes/busto-davi.png"
+    divisoria: "ilustracoes/friso-rosas.png"
+    fim: ""
+
+ia:
+  modelo: "claude-opus-5-6"
+  esforco: "medium"
+  pesquisar_na_web: true
+  max_pesquisas: 8
+  noticias_por_feed: 15
+
+entrega:
+  kindle: true
+  email: true
+  site: false
+  epub_no_email: true

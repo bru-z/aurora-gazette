@@ -13,6 +13,8 @@ Run it alone to see a summary and catch typos.
 from __future__ import annotations
 
 import datetime as dt
+import json
+import re
 import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -38,6 +40,7 @@ ALIASES = {
     "max_searches": "max_pesquisas", "items_per_feed": "noticias_por_feed",
     "delivery": "entrega", "epub_in_email": "epub_no_email",
     "look": "visual", "title_font": "fonte_do_nome", "section_font": "fonte_das_secoes",
+    "story_images": "imagens_das_materias",
     "illustrations": "ilustracoes", "header": "cabecalho", "cover": "capa",
     "divider": "divisoria", "end": "fim",
 }
@@ -121,6 +124,13 @@ def carregar(caminho: Path | None = None) -> dict:
     cfg["visual"] = v
     v.setdefault("fonte_do_nome", "classica")
     v.setdefault("fonte_das_secoes", "classica")
+    # Imagens dentro das matérias: um pedido em texto livre, ou "nenhuma". Sem nada, "algumas".
+    pedido = v.get("imagens_das_materias")
+    if pedido is False:
+        pedido = "none" if en else "nenhuma"
+    if pedido in (None, "", True):
+        pedido = "some, when they help" if en else "algumas, quando ajudarem"
+    v["imagens_das_materias"] = pedido
     v["ilustracoes"] = {k: (v.get("ilustracoes") or {}).get(k) or ""
                         for k in ("cabecalho", "capa", "fim", "divisoria")}
     cfg["arquivo"] = caminho.name
@@ -133,6 +143,18 @@ def textos(cfg: dict) -> dict:
 
 def hoje(cfg: dict) -> dt.date:
     return dt.datetime.now(ZoneInfo(cfg["jornal"]["fuso_horario"])).date()
+
+
+def ler_cabecalho(texto: str) -> dict:
+    """Lê o cabeçalho YAML de uma edição. As IAs costumam esquecer as aspas em textos com
+    dois-pontos ("Vênus de Milo: o que observar"), que o YAML entenderia errado; pomos aqui."""
+    linhas = []
+    for linha in texto.splitlines():
+        m = re.match(r"^(\s*(?:-|manchete:|linha_fina:|texto:|autor:)\s+)([^\s\"'\[{|>&*!#].*?)\s*$", linha)
+        if m and re.search(r":(\s|$)", m.group(2)):
+            linha = m.group(1) + json.dumps(m.group(2), ensure_ascii=False)
+        linhas.append(linha)
+    return yaml.safe_load("\n".join(linhas)) or {}
 
 
 def secoes_do_dia(cfg: dict, data: dt.date) -> list[dict]:
@@ -174,6 +196,9 @@ def problemas(cfg: dict) -> list[str]:
         if cfg["visual"][k] not in FONTES:
             erro(f"visual.{k} deve ser classica, gotica ou cursiva",
                  "look fonts must be classic, blackletter or script")
+    if not isinstance(cfg["visual"]["imagens_das_materias"], str):
+        erro("visual.imagens_das_materias deve ser um texto entre aspas",
+             "look.story_images must be text in quotes")
     for k, arq in cfg["visual"]["ilustracoes"].items():
         if arq and not (RAIZ / arq).exists():
             erro(f"visual.ilustracoes.{k}: não achei o arquivo {arq}",

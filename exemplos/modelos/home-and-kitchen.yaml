@@ -1,0 +1,68 @@
+# Ready-made example: home and kitchen
+# To use it, copy everything into your `my-newspaper.yaml` and change whatever you like.
+# PERSONALIZE.en.md explains what each field does.
+
+newspaper:
+  name: "Set the Table"
+  motto: "Recipes · Home · Good living"
+  city: "Portland"
+  timezone: "America/Los_Angeles"
+  language: "English"
+
+reader:
+  name: "Lucy"
+  about: >
+    Lucy cooks for the family on Sundays, looks after a small garden and likes to read
+    slowly, with a cup of tea.
+  likes:
+    - simple recipes with seasonal ingredients
+    - plants and gardening
+    - good news
+  avoid:
+    - diets and weight-loss promises
+    - celebrity gossip
+  heavy_news: "All of it stays out."
+  tone: "warm and calm, like a chat in the kitchen"
+  reading_time: "10 minutes"
+
+sections:
+  - title: Recipe of the day
+    illustration: "ilustracoes/rosa.png"
+    what_goes_in: >
+      A recipe with up to 8 ingredients, with amounts, time and short steps. On Sundays, a dessert.
+
+  - title: In the garden
+    days: [tue, sat]
+    what_goes_in: What to plant, water or prune in Oregon at this time of year, with an old botanical engraving of the plant.
+
+  - title: Good news
+    what_goes_in: 2 good news stories, up to 3 sentences each.
+    feeds:
+      - https://news.google.com/rss/search?q=good+news+community+project&hl=en-US&gl=US&ceid=US:en
+
+  - title: A poem
+    days: [sun]
+    what_goes_in: A short public-domain poem, with the author's name.
+
+look:
+  title_font: "script"
+  section_font: "script"
+  story_images: "a few, only old botanical engravings and still lifes"
+  illustrations:
+    header: ""
+    cover: "ilustracoes/rosa.png"
+    divider: "ilustracoes/friso-rosas.png"
+    end: ""
+
+ai:
+  model: "claude-opus-5-6"
+  effort: "medium"
+  web_search: true
+  max_searches: 8
+  items_per_feed: 15
+
+delivery:
+  kindle: true
+  email: true
+  site: false
+  epub_in_email: true

@@ -1,0 +1,69 @@
+# Modelo pronto: casa e cozinha
+# Para usar, copie tudo para o seu `meu-jornal.yaml` e troque o que quiser.
+# O que cada campo faz está no PERSONALIZAR.md.
+
+jornal:
+  nome: "Mesa Posta"
+  lema: "Receitas · Casa · Bem viver"
+  cidade: "Belo Horizonte"
+  fuso_horario: "America/Sao_Paulo"
+  idioma: "português do Brasil"
+
+leitor:
+  nome: "Dona Lúcia"
+  sobre: >
+    Dona Lúcia cozinha para a família aos domingos, cuida de um jardim pequeno e
+    gosta de ler com calma, sem pressa.
+  gosta_de:
+    - receitas simples, com ingredientes da estação
+    - plantas e jardim
+    - boas notícias
+  evitar:
+    - dietas e promessas de emagrecimento
+    - fofoca de celebridade
+  noticias_pesadas: "Ficam todas de fora."
+  tom: "carinhoso e tranquilo, como uma conversa na cozinha"
+  tempo_de_leitura: "10 minutos"
+
+secoes:
+  - titulo: Receita do dia
+    ilustracao: "ilustracoes/rosa.png"
+    o_que_entra: >
+      Uma receita com até 8 ingredientes, com medidas, tempo e modo de preparo em passos curtos.
+      Aos domingos, uma sobremesa.
+
+  - titulo: No jardim
+    dias: [ter, sab]
+    o_que_entra: O que plantar, regar ou podar nesta época do ano em Minas Gerais, com uma gravura botânica antiga da planta.
+
+  - titulo: Boas notícias
+    o_que_entra: 2 notícias boas do Brasil, de até 3 frases cada.
+    feeds:
+      - https://news.google.com/rss/search?q=boa+not%C3%ADcia+projeto+comunidade&hl=pt-BR&gl=BR&ceid=BR:pt-419
+
+  - titulo: Um poema
+    dias: [dom]
+    o_que_entra: Um poema curto em domínio público, com o nome do autor.
+
+visual:
+  fonte_do_nome: "cursiva"
+  fonte_das_secoes: "cursiva"
+  imagens_das_materias: "poucas, só gravuras botânicas e naturezas-mortas antigas"
+  ilustracoes:
+    cabecalho: ""
+    capa: "ilustracoes/rosa.png"
+    divisoria: "ilustracoes/friso-rosas.png"
+    fim: ""
+
+ia:
+  modelo: "claude-opus-5-6"
+  esforco: "medium"
+  pesquisar_na_web: true
+  max_pesquisas: 8
+  noticias_por_feed: 15
+
+entrega:
+  kindle: true
+  email: true
+  site: false
+  epub_no_email: true

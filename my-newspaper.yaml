@@ -4,8 +4,10 @@
 #  To use the newspaper in English, DELETE the file "meu-jornal.yaml" (the Portuguese
 #  settings) from your repository. While it exists, it is the one that counts.
 #
-#  This is the only file you NEED to change. It tells the AI who you are, what you
-#  like, which sections the newspaper has and how it reaches you.
+#  This is the only file you NEED to change. Everything here is only an example: replace it
+#  with YOUR interests, YOUR sections, the sites the news comes from, the images and typefaces.
+#
+#  PERSONALIZE.en.md explains each part, with examples, and has three ready-made files to copy.
 #
 #  Quick rules so nothing breaks:
 #   - Lines starting with # are comments: the computer ignores them.
@@ -46,7 +48,7 @@ reader:
 #   days:          optional. Only on these weekdays (mon, tue, wed, thu, fri, sat, sun)
 #   feeds:         optional. RSS addresses the news for this section comes from.
 #   sites:         optional. Pages the AI may open to look things up (listings, blogs...)
-#   illustration:  optional. An image of yours at the top of the section (see the TUTORIAL)
+#   illustration:  optional. A fixed image of yours at the top of the section, e.g. "ilustracoes/rosa.png"
 sections:
   - title: Top stories
     what_goes_in: The 3 most important stories from all the other sections, 2 to 3 lines each.
@@ -80,7 +82,8 @@ sections:
 # A quote on the front page. To have one, remove the # at the start of the line and say what kind.
 # quote_of_the_day: "a short, inspiring quote from a well-known writer or thinker, with the author"
 
-# How the AI works (only for path A, the API key; see the TUTORIAL).
+# How the AI works (only for path A, the Claude API key; see the TUTORIAL).
+# The model must be a Claude one. Using ChatGPT, Gemini or Grok? Leave this as it is and follow path C.
 ai:
   model: "claude-opus-5-6"    # use "claude-sonnet-5-6" to spend about half as much
   effort: "medium"            # low, medium or high: how much the AI thinks before writing
@@ -95,12 +98,19 @@ delivery:
   site: false           # web page with all editions (GitHub Pages; see the TUTORIAL)
   epub_in_email: true   # attach the EPUB to the email too (opens in Apple Books, Google Play Books...)
 
-# Look (see "Look and illustrations" in the TUTORIAL)
+# What the newspaper looks like: typefaces and images (step by step in PERSONALIZE.en.md)
 look:
-  title_font: "classic"        # classic, blackletter (old newspaper) or script
-  section_font: "classic"      # classic, blackletter or script
-  illustrations:               # all optional: the path of an image of yours
+  title_font: "classic"        # the name's typeface: classic, blackletter (old newspaper) or script
+  section_font: "classic"      # the sections' typeface: classic, blackletter or script
+
+  # STORY images: the AI looks for them each day, to suit the topic (public domain or openly
+  # licensed only). Say what you prefer in your own words: "one in every story", "paintings only", "none".
+  story_images: "some, when they help the reader understand the topic"
+
+  # FIXED images: you choose them and they show in every edition. All optional.
+  # To try it out, the folder comes with busto-davi.png, rosa.png, sol.png and friso-rosas.png.
+  illustrations:
     header: ""                 # on both sides of the newspaper name (e.g. "ilustracoes/bird.png")
-    cover: ""                  # large, on the front page, below the main headline
+    cover: ""                  # large, on the front page, below the main headline (e.g. "ilustracoes/busto-davi.png")
     divider: ""                # between stories (if empty, a thin line)
     end: ""                    # at the end of the edition

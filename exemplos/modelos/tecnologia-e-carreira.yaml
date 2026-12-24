@@ -1,0 +1,71 @@
+# Modelo pronto: tecnologia e carreira
+# Para usar, copie tudo para o seu `meu-jornal.yaml` e troque o que quiser.
+# O que cada campo faz está no PERSONALIZAR.md.
+
+jornal:
+  nome: "Bytes & Café"
+  lema: "Tecnologia · IA · Carreira"
+  cidade: "Recife"
+  fuso_horario: "America/Recife"
+  idioma: "português do Brasil"
+
+leitor:
+  nome: "Rafa"
+  sobre: >
+    Rafa trabalha com suporte de TI, está aprendendo a programar em Python e quer
+    trocar de área no ano que vem.
+  gosta_de:
+    - inteligência artificial que ajuda no trabalho
+    - segurança na internet
+    - programação para quem está começando
+  evitar:
+    - boatos de lançamento de celular
+    - criptomoedas
+  noticias_pesadas: "Só o essencial, em uma linha."
+  tom: "direto e animado, sem jargão"
+  tempo_de_leitura: "10 minutos"
+
+secoes:
+  - titulo: O que mudou na tecnologia
+    o_que_entra: 3 a 5 notícias, sempre dizendo o que muda na prática para quem usa.
+    feeds:
+      - https://tecnoblog.net/feed/
+
+  - titulo: IA na prática
+    dias: [seg, qua, sex]
+    o_que_entra: Uma forma de usar IA no trabalho, com um pedido pronto para copiar e testar.
+    feeds:
+      - https://www.technologyreview.com/feed/
+
+  - titulo: Código do dia
+    dias: [seg, ter, qua, qui, sex]
+    o_que_entra: Um truque de Python em até 8 linhas, com a explicação de cada parte.
+
+  - titulo: Carreira
+    dias: [ter, qui]
+    o_que_entra: Uma dica de currículo, entrevista ou estudo para quem quer entrar na área de tecnologia.
+    feeds:
+      - https://news.google.com/rss/search?q=vagas+tecnologia+iniciante&hl=pt-BR&gl=BR&ceid=BR:pt-419
+
+visual:
+  fonte_do_nome: "classica"
+  fonte_das_secoes: "classica"
+  imagens_das_materias: "nenhuma"
+  ilustracoes:
+    cabecalho: ""
+    capa: ""
+    divisoria: ""
+    fim: ""
+
+ia:
+  modelo: "claude-opus-5-6"
+  esforco: "medium"
+  pesquisar_na_web: true
+  max_pesquisas: 8
+  noticias_por_feed: 15
+
+entrega:
+  kindle: true
+  email: true
+  site: false
+  epub_no_email: true

@@ -20,9 +20,8 @@ newspaper, no coding required. Set aside about 40 minutes to do it calmly.
 7. [Step 5: choose where to receive it](#step-5-choose-where-to-receive-it)
 8. [Step 6: your first newspaper](#step-6-your-first-newspaper)
 9. [Step 7: delivery time](#step-7-delivery-time)
-10. [Look and illustrations](#look-and-illustrations)
-11. [Later: tweaks and ideas](#later-tweaks-and-ideas)
-12. [When something goes wrong](#when-something-goes-wrong)
+10. [Later: tweaks and ideas](#later-tweaks-and-ideas)
+11. [When something goes wrong](#when-something-goes-wrong)
 
 ---
 
@@ -57,12 +56,31 @@ You only touch **one file**, `my-newspaper.yaml`, which says who you are and wha
 |---|---|---|
 | A **GitHub** account ([github.com](https://github.com)) | Store the newspaper and run the automation | Free |
 | A **Gmail** account (can be yours) | Send the newspaper to your Kindle and your inbox | Free |
-| **Claude** (pick one of the two paths in Step 3) | The AI that writes | See below |
+| **Claude**, with a paid subscription or an API key ([using another AI?](#which-ai-can-i-use)) | The AI that writes | See below |
 | A Kindle or the Kindle app (optional) | Read it on Kindle | — |
 
-**How much does the AI cost?** There are two paths:
+### Which AI can I use?
 
-- **Path A, API key** (fully automatic): you pay for what you use, with prepaid credits on
+The newspaper was made for **Claude**. Check your case before you start:
+
+| What you have | Does it work? | How it goes |
+|---|---|---|
+| **A paid Claude subscription** | ✅ Ready | By itself, every day ([path B](#path-b-a-scheduled-task-with-your-claude-subscription)) |
+| **A Claude API key** | ✅ Ready | By itself, every day ([path A](#path-a-api-key-recommended-fully-automatic)) |
+| **ChatGPT, Gemini, Grok** or another chat AI | ⚠️ With adjustments | You paste each edition by hand, or try one of its scheduled tasks ([path C](#path-c-another-ai-chatgpt-gemini-grok)) |
+| **An API key** from OpenAI, Google, xAI or another company | ❌ Not yet | The program only talks to the Claude API |
+
+Only the **writing** depends on the AI. Building the front page and delivering to your Kindle, inbox and
+website works the same with any of them: the edition just has to land in the `edicoes/` folder.
+
+> **A subscription and an API key are different things.** Paying for a chat's monthly plan doesn't usually give
+> you an API key: that is created on another site and charged separately, by use.
+
+### How much does the AI cost?
+
+With Claude, there are two paths:
+
+- **Path A, Claude API key** (fully automatic): you pay for what you use, with prepaid credits on
   Anthropic's platform. An edition of about 15 minutes of reading costs on average
   **roughly US$ 0.20 to 0.60 with the `claude-opus-5-6` model** (the default), or about half
   that with `claude-sonnet-5-6`. That is around US$ 6 to 18 a month with Opus. These are
@@ -101,10 +119,13 @@ file) **> Delete file**, then **Commit changes**. From then on the newspaper use
 
 ## Step 2: tell the newspaper who you are
 
+This is where the newspaper becomes **yours**. The text that comes in the file is only an example:
+replace it with your own interests.
+
 In your repository, click the **`my-newspaper.yaml`** file and then the **pencil** (✏️, "Edit
 this file"). Change whatever you want and, at the end, click **Commit changes**.
 
-The file is fully commented. The main parts:
+The file is fully commented. To begin, three parts are enough:
 
 ### `newspaper`: name and city
 
@@ -121,7 +142,7 @@ The name appears in large letters at the top of the front page. The timezone def
 "today" is (e.g. `America/Chicago`, `America/Los_Angeles`, `Europe/London`).
 `language` can also be "British English", "Spanish", etc.
 
-### `reader`: who you are
+### `reader`: who you are and what you like
 
 This is the part that makes the biggest difference. Write as if you were telling a journalist
 friend what you want to read:
@@ -137,16 +158,12 @@ reader:
   avoid:
     - sports
     - celebrity gossip
-  heavy_news: >
-    Wars and tragedies stay out; only the essentials, in a few lines.
-  tone: "clear and light"
-  reading_time: "15 minutes"
 ```
 
 ### `sections`: the newspaper's sections
 
-Each section has a title and an explanation of what goes in it. Be specific: "3 technology
-stories, always explaining what changes in practice" works better than "technology".
+Each section has a title, an explanation of what goes in it and, if you like, the sites the news
+comes from. Delete the ones that don't suit you and make your own:
 
 ```yaml
 sections:
@@ -158,44 +175,14 @@ sections:
       - https://some-recipe-site.com/feed/
 ```
 
-- **`days`**: leave it out for every day. Use `mon, tue, wed, thu, fri, sat, sun`.
-- **`feeds`**: RSS addresses (see below how to find them).
-- **`sites`**: pages the AI may open to look things up (handy for local listings).
-- **`illustration`**: optional, an image of yours at the top of the section (see
-  [Look and illustrations](#look-and-illustrations)).
+### What about the rest?
 
-**Sections without feeds work too!** "Recipe of the day", "A word in another language",
-"On this day in history", "A poem" or "Productivity tip" need no news: the AI writes from what
-it knows and searches for (with web search on).
+For your first newspaper, that is enough. But you can change much more: the **images** (the fixed
+ones, which you choose, and the ones the AI looks for in each story), the **typefaces**, the tone,
+the length, the quote on the front page and where to find feeds.
 
-### How to find a site's RSS feed
-
-- Try the site address with `/feed` or `/rss` at the end (e.g. `https://example.com/feed/`).
-- Look on the site for an orange RSS icon or an "RSS" link.
-- **Google News trick**: for any topic, use
-  `https://news.google.com/rss/search?q=YOUR+TOPIC&hl=en-US&gl=US&ceid=US:en`
-  (replace `YOUR+TOPIC` with, for example, `gardening` or `"artificial intelligence"`).
-- Newsletters that only arrive by email: many have a web version with RSS (Substack ones do:
-  `https://name.substack.com/feed`).
-
-A few good feeds to start with:
-
-| Topic | Feed |
-|---|---|
-| Technology | `https://www.theverge.com/rss/index.xml` |
-| Technology and AI | `https://www.technologyreview.com/feed/` |
-| Economy | `https://feeds.npr.org/1017/rss.xml` |
-| World | `https://feeds.bbci.co.uk/news/world/rss.xml` |
-| Programming | `https://stackoverflow.blog/feed/`, `https://hnrss.org/best` |
-
-### `quote_of_the_day`, `ai`, `delivery` and `look`
-
-- `quote_of_the_day`: for a quote in a box on the front page, remove the `#` at the start of
-  the line and say what kind of quote you want (from a writer, a proverb, a verse...).
-- `ai`: the model and how much it thinks (path A only). `web_search: true` lets the AI search
-  beyond the feeds.
-- `delivery`: turn Kindle, email and site on (`true`) or off (`false`).
-- `look`: fonts and optional illustrations (see [Look and illustrations](#look-and-illustrations)).
+**👉 [PERSONALIZE.en.md](PERSONALIZE.en.md) shows it all, with examples.** It also has three
+ready-made examples to copy and a request that lets an AI fill in the file for you, by chatting.
 
 > **Mind the spaces.** YAML uses the spaces at the start of a line to know what belongs to
 > what. Copy an existing section and change only the text, and it will work.
@@ -204,9 +191,11 @@ A few good feeds to start with:
 
 ## Step 3: choose who writes it (the AI)
 
+Pick **one** path. A and B are for Claude; C is for people who use another AI.
+
 ### Path A: API key (recommended: fully automatic)
 
-1. Create an account on Anthropic's platform: [platform.claude.com](https://platform.claude.com).
+1. Create an account on the platform of Anthropic, the company that makes Claude: [platform.claude.com](https://platform.claude.com).
 2. Under **Billing**, add credits (US$ 5 is enough to start) and, if you like, set a monthly
    spending limit.
 3. Under **API keys**, click **Create key**, give it a name (e.g. "newspaper") and **copy the
@@ -242,6 +231,57 @@ delivers it.
 
 When the task saves the edition to the repository, the GitHub automation builds and delivers
 it on its own. On this path you **don't** need the `ANTHROPIC_API_KEY`.
+
+### Path C: another AI (ChatGPT, Gemini, Grok...)
+
+> **Heads up:** this path is not ready-made. Way 1 worked in a short test with **Grok** and **Gemini**
+> (December 2026), but you repeat the steps for each edition. ChatGPT and way 2 have not been tested yet.
+
+**Way 1: by hand, with any chat that can search the web**
+
+1. Open a new chat with web search turned on and paste this request:
+
+   ```text
+   Write today's edition of my personal newspaper. Below this request there are two files:
+   - my-newspaper.yaml: who I am, what I like and the sections.
+     Write only today's sections (see "days").
+   - FORMAT.en.md: the file format. Follow it exactly.
+
+   Search the web for news from the last 24 to 48 hours,
+   starting with each section's feeds and sites.
+   Open every link before citing it. Never invent a fact, number, date
+   or quote: if you couldn't confirm it, leave it out.
+   Each story has 2 to 4 sentences and ends with the link to its source.
+   Images: only public domain or openly licensed, with the credit.
+   The front-page teasers only mention stories that are in this edition.
+   Only add frase_do_dia if my-newspaper.yaml asks for a quote.
+
+   Reply with the file content only, inside a code block,
+   starting with the line ---
+   ```
+
+2. Below the request, paste the contents of your `my-newspaper.yaml` and of [`guia/FORMAT.en.md`](guia/FORMAT.en.md).
+3. Read the answer and copy what is inside the code block. Check the links, and that every front-page teaser
+   has a story inside: the AI sometimes gets this wrong.
+4. In your repository, open the **`edicoes`** folder, click **Add file > Create new file**, name it with
+   today's date (`2027-01-04.md`), paste and click **Commit changes**.
+
+GitHub notices the new edition, builds it and delivers it on its own.
+
+**Way 2: automatic, if your AI has scheduled tasks**
+
+Use the text from [`rotina/routine-prompt.en.md`](rotina/routine-prompt.en.md) in a daily task of your AI. For it
+to work, the AI must be able to:
+
+- open your GitHub repository and **save a file straight to the `main` branch**, with no pull request;
+- search the web and open pages;
+- run commands (Python). If it can't, give it the request from way 1;
+- run at the set time. Some only run while your computer is on.
+
+**What about another company's API key?** Not yet: the file `scripts/escrever_edicao.py` would have to
+be changed.
+
+On this path you **don't** need the `ANTHROPIC_API_KEY` either.
 
 ---
 
@@ -315,7 +355,8 @@ Home Screen** to get a newspaper icon.
 4. Check your Kindle (it can take a few minutes to arrive), your email and/or the site.
 
 On path B, run the task with **Run now** at claude.ai/code/routines: when it saves the edition,
-the GitHub run starts by itself.
+the GitHub run starts by itself. On path C, it starts when you save the edition in the `edicoes`
+folder.
 
 > **Checking the settings only**: if `my-newspaper.yaml` has a mistake, the "Check settings"
 > step turns red and tells you what to fix (for example, "section #3 has no 'title'").
@@ -341,66 +382,7 @@ minutes late (more on busy days). If you want to read at 6 AM sharp, schedule it
 
 **Path B:** the time is the scheduled task's, in your local time.
 
----
-
-## Look and illustrations
-
-By default the newspaper has a clean, classic newspaper look: the name in a serif typeface,
-rules, contents on the front page and a thin line between stories. You can change the fonts
-and add your own illustrations.
-
-### Fonts
-
-In `my-newspaper.yaml`, under `look`:
-
-```yaml
-look:
-  title_font: "blackletter"   # classic, blackletter (old newspaper) or script
-  section_font: "script"      # classic, blackletter or script
-```
-
-### Illustrations
-
-All optional. To use them:
-
-1. **Pick the images.** To avoid copyright issues, use public-domain or openly licensed
-   images. Good places:
-   - [Wikimedia Commons](https://commons.wikimedia.org) (search for "vignette", "fleuron",
-     "engraving", "woodcut" or any theme; each file's page states the license);
-   - [Old Book Illustrations](https://www.oldbookillustrations.com) (engravings from old books);
-   - [The Met Open Access](https://www.metmuseum.org/art/collection/search?showOnly=openAccess) and
-     [Art Institute of Chicago](https://www.artic.edu/collection?is_public_domain=1) (filter by public domain);
-   - or your own drawings.
-2. **Prepare them.** Drawings and engravings work best as **PNG with a transparent background**
-   (or on a plain white background, which the newspaper makes transparent by itself), about 400
-   to 1000 pixels wide. On the Kindle everything becomes grayscale, so high-contrast images look
-   best. To remove an image's background, sites like [remove.bg](https://www.remove.bg) help.
-3. **Upload them to the `ilustracoes/` folder** of your repository: open the folder on GitHub
-   and use **Add file > Upload files**. Use simple names without spaces (e.g. `bird.png`).
-4. **Say where each one goes**, in `my-newspaper.yaml`:
-
-```yaml
-look:
-  illustrations:
-    header: "ilustracoes/bird.png"       # on both sides of the name (the right one is mirrored)
-    cover: "ilustracoes/landscape.png"   # large, on the front page, below the headline
-    divider: "ilustracoes/branch.png"    # between stories, instead of the thin line
-    end: "ilustracoes/star.png"          # at the end of the edition
-
-sections:
-  - title: Technology
-    illustration: "ilustracoes/gear.png"   # at the top of this section
-```
-
-Leave `""` (empty) where you don't want an image. If a path is wrong, the "Check settings"
-step tells you which file it couldn't find.
-
-> Tip: for the header, a figure facing right looks nice, because its mirrored copy on the other
-> side faces the name. For the divider, an image much wider than tall (a branch, an ornamental
-> band) works best.
-
-Header illustrations appear on the Kindle, in the email and on the site; cover, section,
-divider and end illustrations appear on the Kindle.
+**Path C:** the newspaper goes out when the edition is saved in the `edicoes` folder.
 
 ---
 
@@ -417,16 +399,8 @@ divider and end illustrations appear on the Kindle.
 - **Colors and spacing**: for the email and site they're in `estilo/web.css`; for the Kindle,
   in `estilo/jornal.css`.
 
-Some section ideas, for inspiration:
-
-- **Local listings**: concerts, exhibitions, theater and markets (put the venues' sites under
-  `sites` and ask for a "What's on" box).
-- **On this day in history**, **A word in another language**, **A seasonal recipe**,
-  **Productivity tip**, **A poem**, **Science curiosity**.
-- **Serial**: a public-domain book told in chapters, one a day, like old newspapers did.
-- **Puzzle of the day**: a riddle, a small crossword or a chess problem (the EPUB draws the
-  board; see `guia/FORMAT.en.md`).
-- **Your team's results**, **The week's weather**, **New books**.
+**Want to change more?** Images, typefaces, new sections and ready-made examples are in
+[PERSONALIZE.en.md](PERSONALIZE.en.md).
 
 ---
 
@@ -436,7 +410,9 @@ Some section ideas, for inspiration:
 |---|---|
 | The "Check settings" step turned red | Read the message: it names the line or section with the problem. It's almost always an extra/missing space or a colon without quotes. |
 | The newspaper came out in Portuguese | Delete `meu-jornal.yaml` (see Step 1). While it exists, it wins. |
-| "No ANTHROPIC_API_KEY secret" | Path A: create the secret (Step 3). Path B: that's normal, ignore it. |
+| "No ANTHROPIC_API_KEY secret" | Path A: create the secret (Step 3). Paths B and C: that's normal, ignore it. |
+| "is not a Claude model" | The `model` field only takes Claude models. To use another AI, follow path C (Step 3). |
+| "falta o cabeçalho YAML" (missing header, path C) | The edition must start with the `---` line. Delete anything the AI wrote before it, such as "```" or "Here it is". |
 | API credit/billing error | Add credits on Anthropic's platform. |
 | "The email server refused the login" | `GMAIL_APP_PASSWORD` must be the 16-letter app password, not your normal password. Also check 2-Step Verification. |
 | Green run, but nothing on the Kindle | Check that the Gmail is on Amazon's approved e-mail list (Step 5) and that `KINDLE_EMAIL` is right. Delivery can take up to about 10 minutes. |
@@ -457,15 +433,16 @@ Folder and code names are in Portuguese (the project started in Brazil), but you
 | File or folder | What it is |
 |---|---|
 | `my-newspaper.yaml` | **Your settings** (the only file you need to change) |
+| `PERSONALIZE.en.md` | Everything you can change, with examples |
 | `edicoes/` | All editions, one per day (`YYYY-MM-DD.md`) |
-| `exemplos/` | Sample editions |
+| `exemplos/` | Sample editions and, in `modelos/`, three ready-made settings files |
 | `prompts/rules.en.md` | The general rules the AI follows (sources, images, format) |
-| `rotina/routine-prompt.en.md` | The scheduled task text (path B) |
+| `rotina/routine-prompt.en.md` | The scheduled task text (paths B and C) |
 | `guia/FORMAT.en.md` | The format of an edition, for anyone who wants to write one by hand |
 | `scripts/` | The programs: read feeds, write with the AI, build the EPUB and email, send |
 | `estilo/` | The look (Kindle and email/site) |
-| `ilustracoes/` | Your illustrations (optional) |
-| `fontes/` | The newspaper's fonts, all openly licensed |
+| `ilustracoes/` | The newspaper's fixed images: four sample engravings and the ones you upload |
+| `fontes/` | The newspaper's typefaces, all openly licensed |
 | `.github/workflows/jornal.yml` | The daily GitHub automation |
 
 ## Credits

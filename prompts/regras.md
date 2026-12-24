@@ -15,10 +15,13 @@
 - Leitura total de uns {tempo_de_leitura}. Não corte nenhuma seção que é do dia.
 - Não escreva no jornal e-mail, telefone ou dado pessoal de ninguém.
 
-## Imagens (opcional)
+## Imagens das matérias
 
-Imagens são bem-vindas quando têm ligação direta com o texto (a obra de arte da matéria, o
-logotipo da ferramenta, o retrato antigo do personagem histórico). Use **só imagens em
+O que a pessoa pediu: **{imagens_das_materias}**. Se ela pediu nenhuma, não ponha imagem em
+matéria alguma e pule o resto desta parte.
+
+Cada imagem precisa ter ligação direta com o texto (a obra de arte da matéria, o logotipo da
+ferramenta, o retrato antigo do personagem histórico). Use **só imagens em
 domínio público ou de licença aberta**, nunca foto de agência de notícias ou de site de
 notícia. Bons lugares: Wikimedia Commons, The Met Open Access, Art Institute of Chicago,
 Cleveland Museum of Art Open Access. Use o endereço direto do arquivo de imagem (.jpg/.png),
@@ -28,7 +31,8 @@ numa linha sozinha, com linha em branco antes e depois:
 ![Legenda curta. [Crédito: Museu X, domínio público]{.credito}](https://endereco-direto.jpg)
 ```
 
-Logotipo: ponha `{.logo}` logo depois do `)`. Na dúvida, fique sem imagem.
+No Wikimedia Commons, use o arquivo original ou a miniatura de 960px: outras larguras, como 800px,
+são recusadas. Logotipo: ponha `{.logo}` logo depois do `)`. Na dúvida, fique sem imagem.
 
 ## Formato do arquivo (siga exatamente)
 

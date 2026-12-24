@@ -72,13 +72,25 @@ def aviso(msg: str) -> None:
 
 # ---------------------------------------------------------------- leitura
 
+# A Wikimedia só entrega miniaturas nestas larguras: https://www.mediawiki.org/wiki/Common_thumbnail_sizes
+LARGURAS_WIKIMEDIA = (250, 330, 500, 960, 1280, 1920, 3840)
+
+
+def arrumar_wikimedia(corpo: str) -> str:
+    """Troca larguras que a Wikimedia recusa (ex.: 800px) pela aceita logo acima (960px)."""
+    def trocar(m: re.Match) -> str:
+        pedida = int(m.group(2))
+        return f"{m.group(1)}{next((n for n in LARGURAS_WIKIMEDIA if n >= pedida), 3840)}px-"
+    return re.sub(r"(https://upload\.wikimedia\.org/\S+?/thumb/\S+?/)(\d+)px-", trocar, corpo)
+
+
 def ler_edicao(caminho: Path) -> tuple[dict, str]:
     texto = caminho.read_text(encoding="utf-8")
     m = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", texto, re.S)
     if not m:
         sys.exit(f"{caminho}: falta o cabeçalho YAML entre linhas '---'.")
-    meta = yaml.safe_load(m.group(1)) or {}
-    corpo = m.group(2)
+    meta = config.ler_cabecalho(m.group(1))
+    corpo = arrumar_wikimedia(m.group(2))
     for campo in ("data", "manchete"):
         if not meta.get(campo):
             sys.exit(f"{caminho}: o cabeçalho precisa do campo '{campo}'.")

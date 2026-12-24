@@ -152,6 +152,7 @@ def instrucoes(cfg: dict, data: dt.date, coleta: dict) -> tuple[str, str]:
         "tom": leitor.get("tom", P["tom"]),
         "noticias_pesadas": str(leitor.get("noticias_pesadas", P["pesadas"])).strip(),
         "tempo_de_leitura": leitor.get("tempo_de_leitura", P["tempo"]),
+        "imagens_das_materias": cfg["visual"]["imagens_das_materias"].strip(),
     }.items():
         regras = regras.replace("{" + chave + "}", str(valor))
     gosta = "\n".join(f"- {g}" for g in leitor.get("gosta_de") or []) or P["nada_gosta"]
@@ -222,7 +223,7 @@ def conferir(texto: str, data: dt.date) -> str:
     if not m:
         sys.exit("A edição não tem o cabeçalho YAML entre linhas '---'.")
     try:
-        meta = yaml.safe_load(m.group(1)) or {}
+        meta = config.ler_cabecalho(m.group(1))
     except yaml.YAMLError as erro:
         sys.exit(f"O cabeçalho da edição tem erro: {erro}")
     if not meta.get("manchete"):
@@ -266,7 +267,13 @@ def main() -> None:
         print(f"\nSave the result to {alvo}" if cfg["lingua"] == "en" else f"\nSalve o resultado em {alvo}")
         return
 
-    print(f"Escrevendo a edição de {data.isoformat()} com {cfg['ia']['modelo']}...")
+    modelo = str(cfg["ia"]["modelo"])
+    if not modelo.startswith("claude"):
+        sys.exit(f"'{modelo}' is not a Claude model. The automatic path only works with Claude; "
+                 "for another AI, see path C in TUTORIAL.en.md." if cfg["lingua"] == "en" else
+                 f"'{modelo}' não é um modelo do Claude. O caminho automático só funciona com o Claude; "
+                 "para usar outra IA, veja o caminho C no TUTORIAL.md.")
+    print(f"Escrevendo a edição de {data.isoformat()} com {modelo}...")
     texto = conferir(escrever_com_claude(cfg, system, usuario), data)
     EDICOES.mkdir(exist_ok=True)
     destino.write_text(texto, encoding="utf-8")

@@ -13,10 +13,13 @@
 - Total reading time of about {tempo_de_leitura}. Do not drop any section that is due today.
 - Never write anyone's email, phone number or personal data in the newspaper.
 
-## Images (optional)
+## Story images
 
-Images are welcome when they relate directly to the text (the artwork in the story, the
-logo of the tool, an old portrait of the historical figure). Use **only public-domain or
+What the reader asked for: **{imagens_das_materias}**. If they asked for none, put no image in
+any story and skip the rest of this part.
+
+Each image must relate directly to the text (the artwork in the story, the logo of the tool,
+an old portrait of the historical figure). Use **only public-domain or
 openly licensed images**, never photos from news agencies or news sites. Good places:
 Wikimedia Commons, The Met Open Access, Art Institute of Chicago, Cleveland Museum of Art
 Open Access. Use the direct address of the image file (.jpg/.png), on a line of its own,
@@ -26,7 +29,8 @@ with a blank line before and after:
 ![Short caption. [Credit: Museum X, public domain]{.credito}](https://direct-address.jpg)
 ```
 
-For a logo, put `{.logo}` right after the `)`. When in doubt, no image.
+On Wikimedia Commons, use the original file or the 960px thumbnail: other widths, such as 800px, are
+refused. For a logo, put `{.logo}` right after the `)`. When in doubt, no image.
 
 ## File format (follow exactly)
 

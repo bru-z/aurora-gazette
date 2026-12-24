@@ -2,8 +2,8 @@
 
 *Em português: [FORMATO.md](FORMATO.md)*
 
-Each edition is a file `edicoes/YYYY-MM-DD.md`. The AI writes in this format on its own; this
-guide is for anyone who wants to write or fix an edition by hand. See
+Each edition is a file `edicoes/YYYY-MM-DD.md`. On the automatic path the AI already
+writes in this format; this guide is for another AI or for anyone who wants to write or fix one by hand. See
 `exemplos/2027-01-04.en.md` for a complete example.
 
 ## Header (required)
@@ -51,7 +51,8 @@ On a line of their own, with a blank line before and after:
 On the Kindle, the image is downloaded, turned grayscale and either gets a simple frame
 (paintings and photos) or goes in without a background (engravings and drawings on a light
 background). To choose, put `{.moldura}` (frame) or `{.recorte}` (cut-out) right after the `)`.
-Logo: `{.logo}` (comes out small). If the image doesn't download, it's simply left out. Only
+Logo: `{.logo}` (comes out small). On Wikimedia Commons, use the original file or the 960px
+thumbnail. If the image doesn't download, it's simply left out. Only
 use public-domain or openly licensed images.
 
 ## Chess board (optional)
