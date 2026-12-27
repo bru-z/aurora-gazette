@@ -2,6 +2,8 @@
 
 *Versão em português: [TUTORIAL.md](TUTORIAL.md)*
 
+<img src="exemplos/tutorial/tutorial-en.webp" width="100%" alt="Tutorial. From zero to your first newspaper in seven steps, no coding needed: copy it, say what you like, choose the AI, set up sending, choose where to read, run the first one and set the time. Seven windows show the sky from night until the sun is high.">
+
 Every morning, a newspaper that is yours alone, about the topics you care about, written and
 summarized by AI and delivered wherever you like: **to your Kindle**, **by email** (to read on
 your phone) and/or **on a web page**. This tutorial takes you from zero to your first
@@ -27,14 +29,7 @@ newspaper, no coding required. Set aside about 40 minutes to do it calmly.
 
 ## 1. How it works
 
-```
-  Your RSS feeds ────┐
-  and the web        │      ┌──────────────┐      ┌───────────────┐      ┌──► Kindle (EPUB)
-                     ├────► │  AI (Claude) │ ───► │ today's issue │ ───► ├──► Email on your phone
-  my-newspaper.yaml ─┘      │ reads, picks │      │    (a file)   │      └──► Site with all issues
-  (your interests)          │ & summarizes │      └───────────────┘
-                            └──────────────┘
-```
+<img src="exemplos/how-it-works.svg" width="100%" alt="Your RSS feeds and the my-newspaper.yaml file go to Claude, which picks, checks and summarizes the news. The day's edition goes to GitHub Actions, which builds it and delivers it to the Kindle, by email and to the web site.">
 
 Everything lives in a **GitHub repository** (a folder in the cloud with the newspaper's files).
 Every day, at the time you choose:
@@ -97,12 +92,15 @@ GitHub and Gmail are free for this use.
 
 ## Step 1: create your copy of the newspaper
 
+<img src="exemplos/tutorial/step-1.webp" width="100%" alt="The Aurora Gazette page on GitHub, with the Use this template button. In front, the Create a new repository window, with the name my-newspaper and the Private option marked as recommended.">
+
 1. Sign in to GitHub (create an account if you don't have one).
-2. Open the template repository and click the green **Use this template > Create a new repository** button.
+2. Open the [template repository](https://github.com/bru-z/aurora-gazette) and click the green **Use this template > Create a new repository** button.
 3. Give it a name (e.g. `my-newspaper`) and choose:
    - **Private** (recommended): your interests and editions aren't open on the internet. Only the
      services that make the newspaper (GitHub, the AI and your email) read what they need.
-     Kindle and email work normally. The web site (GitHub Pages) only works on private repositories with a paid GitHub plan.
+     Kindle and email work normally. The web site (GitHub Pages) only works on private
+     repositories with a paid GitHub plan.
    - **Public**: anyone with the link can see the files and editions. Pick this if you want the
      free web site.
 4. Click **Create repository**. From now on, everything happens in **your** copy.
@@ -122,6 +120,8 @@ file) **> Delete file**, then **Commit changes**. From then on the newspaper use
 ---
 
 ## Step 2: tell the newspaper who you are
+
+<img src="exemplos/tutorial/step-2.webp" width="100%" alt="In the my-newspaper.yaml file, the name Sam, AI tools for work, easy recipes and sports are highlighted: that is what you replace. Next to it, the front page that comes out of it, The Morning Post.">
 
 This is where the newspaper becomes **yours**. The text that comes in the file is only an example:
 replace it with your own interests.
@@ -195,6 +195,8 @@ ready-made examples to copy and a request that lets an AI fill in the file for y
 
 ## Step 3: choose who writes it (the AI)
 
+<img src="exemplos/tutorial/step-3.webp" width="100%" alt="Three paths. A: a Claude API key, by itself, daily. B: a scheduled task on your Claude plan, by itself, daily. C: another AI, such as ChatGPT, Gemini or Grok, where you paste the edition in.">
+
 Pick **one** path. A and B are for Claude; C is for people who use another AI.
 
 ### Path A: API key (recommended: fully automatic)
@@ -225,15 +227,18 @@ delivers it.
      name with yours.
    - **Trigger > Schedule**: daily, at the time you want the newspaper (about 20 minutes before
      you want to read it; the time here is your local time).
-   - **Repository**: your newspaper repository.
+   - **Repository**: your newspaper repository. If you can't find this field or the next one, open
+     **Advanced settings**.
    - **Cloud environment**: the default environment has limited network access and may block
-     news sites. Edit the environment, keep **Network access** on **Limited** and list under
-     **Allowed domains** the sites in `feeds` and `sites` of your `my-newspaper.yaml`, one per
-     line (just the start of the address, like `feeds.bbci.co.uk`). After the first run, the list
-     is ready to copy on GitHub, under **Actions**, in the "Check settings" step. Even when a site is blocked, the AI can read it with its
-     own web tools, just with more effort.
+     news sites. Edit the environment, keep **Network access** on **Limited** with **Allow package
+     managers** checked, and list under **Allowed domains** the sites in `feeds` and `sites` of
+     your `my-newspaper.yaml`, one per line (just the start of the address, like
+     `feeds.bbci.co.uk`). After the first run, the list is ready to copy on GitHub, under
+     **Actions**, in the "Check settings" step. Even when a site is blocked, the AI can read it
+     with its own web tools, just with more effort.
    - **Model**: your choice (Opus writes better; Sonnet uses less of your limit).
-4. Click **Create**, then **Run now** to test.
+4. Click **Create**. The **Run now** button, which runs it right away, is for [Step 6](#step-6-your-first-newspaper):
+   first, set up the delivery in Steps 4 and 5.
 
 > There is also a **Full** option, which opens the whole internet. It's handier but less safe: the task
 > reads outside pages and can change your repository. Prefer the list of sites.
@@ -247,6 +252,8 @@ it on its own. On this path you **don't** need the `ANTHROPIC_API_KEY`.
 > (December 2026), but you repeat the steps for each edition. ChatGPT and way 2 have not been tested yet.
 
 **Way 1: by hand, with any chat that can search the web**
+
+Do Steps 4 and 5 before you save the first edition, because saving it is what sends it.
 
 1. Open a new chat with web search turned on and paste this request:
 
@@ -299,6 +306,8 @@ On this path you **don't** need the `ANTHROPIC_API_KEY` either.
 
 ## Step 4: the email account that delivers it
 
+<img src="exemplos/tutorial/step-4.webp" width="100%" alt="The 16-letter app password, created in the Google account with the name Newspaper, goes into the GitHub secrets, under Actions secrets: GMAIL_USER and GMAIL_APP_PASSWORD, with hidden values.">
+
 The newspaper is delivered from a Gmail account (it can be yours). Gmail doesn't accept your
 normal password for automatic sending; it uses an **app password**.
 
@@ -324,6 +333,8 @@ normal password for automatic sending; it uses an **app password**.
 ---
 
 ## Step 5: choose where to receive it
+
+<img src="exemplos/tutorial/step-5.webp" width="100%" alt="The same newspaper on a Kindle, on a phone and on a web page. Below each one, the switch that turns it on or off: kindle true, email true and site false.">
 
 You can turn on more than one under `delivery` in `my-newspaper.yaml`. Kindle and email come turned
 on: **turn off (`false`) the ones you won't use**, or the run turns red asking for the missing secret.
@@ -368,6 +379,8 @@ Home Screen** to get a newspaper icon.
 
 ## Step 6: your first newspaper
 
+<img src="exemplos/tutorial/step-6.webp" width="100%" alt="The Actions tab with Daily newspaper and the Run workflow button. All five steps passed: check settings, write the edition with AI, build EPUB and email, send to Kindle and send by email. Next to it, the newspaper on the Kindle.">
+
 **On path A:**
 
 1. Open your repository's **Actions** tab and click **Jornal do dia / Daily newspaper** on the left.
@@ -392,6 +405,8 @@ folder. **Run workflow** is only for later, to resend an edition that already ex
 
 ## Step 7: delivery time
 
+<img src="exemplos/tutorial/step-7.webp" width="100%" alt="In the jornal.yml file, the line cron 0 11 * * *. Two clocks show that 11 AM in UTC is 6 AM in New York in winter. The sun is already high.">
+
 **Path A:** the time is in `.github/workflows/jornal.yml`, on the `cron: "0 9 * * *"` line. It
 is in **UTC**:
 
@@ -415,6 +430,8 @@ minutes late (more on busy days). If you want to read at 6 AM sharp, schedule it
 - **Changing the newspaper**: edit `my-newspaper.yaml` anytime. The next edition already comes
   out different. Tip: after a week, reread the editions and refine each section's
   `what_goes_in` ("fewer phone launch stories", "more vegetarian recipes").
+- **Redoing today's edition**: if it already exists, the AI doesn't write another one. Delete the day's file in
+  the `edicoes` folder (open the file, **⋯ > Delete file**) and run it again, as in Step 6.
 - **Asking the AI to change it for you**: open your repository in
   [Claude Code](https://claude.ai/code) and ask in plain English ("add a chess section on
   Sundays", "make the email font bigger").
@@ -439,7 +456,7 @@ minutes late (more on busy days). If you want to read at 6 AM sharp, schedule it
 | "the text seems cut off at the end", "there are no stories" | The edition arrived incomplete and was not sent. Path C: copy the AI's reply again, all the way to the end. Paths A and B: run it again. |
 | "The edition got too long" | Lower `reading_time` or the number of sections in `my-newspaper.yaml`. |
 | "is not a Claude model" | The `model` field only takes Claude models. To use another AI, follow path C (Step 3). |
-| "missing YAML header" (path C) | The edition must start with the `---` line. Delete anything the AI wrote before it, such as "```" or "Here it is", and any "```" left at the end. |
+| "missing YAML header" (path C) | The edition must start with the `---` line. Delete anything the AI wrote before it, such as ` ``` ` or "Here it is", and any ` ``` ` left at the end. |
 | API credit/billing error | Add credits on Anthropic's platform. |
 | "The email server refused the login" | `GMAIL_APP_PASSWORD` must be the 16-letter app password, not your normal password. Also check 2-Step Verification. |
 | Green run, but nothing on the Kindle | Check that the Gmail is on Amazon's approved e-mail list (Step 5) and that `KINDLE_EMAIL` is right. Delivery can take up to about 10 minutes. |
@@ -447,6 +464,7 @@ minutes late (more on busy days). If you want to read at 6 AM sharp, schedule it
 | I can't find "app passwords" on Google | Some accounts don't have them (see Step 4). Create a regular Gmail account just for sending. |
 | A feed didn't open or "took too long" | It shows as a yellow warning; the newspaper still comes out. Check the address or swap the feed. |
 | The newspaper didn't come out one day | Look at the Actions tab. To send an edition again: **Run workflow** with its date (`YYYY-MM-DD`). |
+| I changed the settings, ran it again and got the same newspaper | Today's edition already existed. Delete its file in the `edicoes` folder and run it again. |
 | It repeated yesterday's topic | The AI reads the last 7 days' headlines; make the rule clearer in `what_goes_in`. |
 | The site doesn't show up | Settings > Pages > Source must be **GitHub Actions**, and the repository public. |
 | It stopped running after a long time | GitHub pauses schedules in repositories with no activity for 60 days. Since the newspaper saves an edition every day, this rarely happens; if it does, the Actions tab shows a button to re-enable it. |
@@ -467,7 +485,7 @@ Folder and code names are in Portuguese (the project started in Brazil), but you
 | `prompts/rules.en.md` | The general rules the AI follows (sources, images, format) |
 | `rotina/routine-prompt.en.md` | The scheduled task text (paths B and C) |
 | `guia/FORMAT.en.md` | The format of an edition, for anyone who wants to write one by hand |
-| `scripts/` | The programs: read feeds, write with the AI, build the EPUB and email, send |
+| `scripts/` | The programs: read feeds, write with the AI, check, build the EPUB and email, send |
 | `estilo/` | The look (Kindle and email/site) |
 | `ilustracoes/` | The newspaper's fixed images: four sample engravings and the ones you upload |
 | `fontes/` | The newspaper's typefaces, all openly licensed |

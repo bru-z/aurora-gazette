@@ -25,7 +25,8 @@ vai revisar antes de sair, então só escreva o que você conferiu.
 4. Escreva `edicoes/AAAA-MM-DD.md` (data de hoje no fuso do `meu-jornal.yaml`) seguindo
    as instruções. Abra os links que for citar para conferir; não invente nada.
 5. Confira se está completa: `python3 scripts/conferir.py edicoes/AAAA-MM-DD.md`. Se der erro ou avisar
-   que falta uma seção de hoje, arrume e confira de novo. Depois veja se monta:
+   que falta uma seção de hoje, arrume e confira de novo (uma seção só pode faltar se o
+   `meu-jornal.yaml` deixar, quando não há novidade). Depois veja se monta:
    `python3 scripts/montar_epub.py edicoes/AAAA-MM-DD.md -o /tmp/saida`. Se não conseguir arrumar,
    não salve a edição: pare e explique o que houve.
 6. Faça commit só desse arquivo, com a mensagem `Edição AAAA-MM-DD`, e faça push direto

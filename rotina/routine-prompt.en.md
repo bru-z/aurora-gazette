@@ -25,7 +25,8 @@ will review it before it goes out, so only write what you have checked.
 4. Write `edicoes/YYYY-MM-DD.md` (today's date in the timezone set in `my-newspaper.yaml`)
    following the instructions. Open the links you cite to check them; don't make anything up.
 5. Check that it's complete: `python3 scripts/conferir.py edicoes/YYYY-MM-DD.md`. If it shows an error
-   or says one of today's sections is missing, fix it and check again. Then see that it builds:
+   or says one of today's sections is missing, fix it and check again (a section may only be
+   missing if `my-newspaper.yaml` allows it, when there is nothing new). Then see that it builds:
    `python3 scripts/montar_epub.py edicoes/YYYY-MM-DD.md -o /tmp/out`. If you can't fix it, don't save
    the edition: stop and explain what happened.
 6. Commit only that file, with the message `Edition YYYY-MM-DD`, and push straight to the

@@ -258,8 +258,10 @@ Copie a resposta para o `meu-jornal.yaml` e salve.
 
 ## Depois de mudar
 
-- Rode o jornal em **Actions > Jornal do dia > Run workflow**. Se houver um erro de digitação, o passo
-  "Conferir a configuração" fica vermelho e diz o que arrumar.
+- A mudança vale a partir da próxima edição. Para ver já, apague a de hoje na pasta `edicoes`, se ela existir, e
+  [rode o jornal de novo](TUTORIAL.md#passo-6-o-primeiro-jornal).
+- Se houver um erro de digitação, o passo "Conferir a configuração", na aba **Actions**, fica vermelho e diz o que
+  arrumar.
 - Leia por uma semana e vá afinando: "menos lançamentos de celular", "mais receitas vegetarianas".
 - Quer mudar cores, margens ou algo que não está aqui? Os estilos ficam em `estilo/`, e você pode pedir a mudança
   em português no [Claude Code](https://claude.ai/code).

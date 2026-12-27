@@ -2,6 +2,8 @@
 
 *English version: [TUTORIAL.en.md](TUTORIAL.en.md)*
 
+<img src="exemplos/tutorial/tutorial.webp" width="100%" alt="Tutorial. Do zero ao seu primeiro jornal em sete passos, sem precisar programar: copie, conte do que gosta, escolha a IA, prepare o envio, escolha onde ler, rode o primeiro e marque a hora. Sete janelas mostram o céu da noite até o sol já alto.">
+
 Todo dia de manhã, um jornal só seu, com os assuntos de que você gosta, escrito e resumido
 por IA e entregue onde você preferir: **no Kindle**, **no e-mail** (para ler no celular) e/ou
 **numa página na web**. Este tutorial leva você do zero até o primeiro jornal, sem precisar
@@ -27,14 +29,7 @@ saber programar. Separe uns 40 minutos para fazer tudo com calma.
 
 ## 1. Como funciona
 
-```
-  Seus feeds RSS ──┐
-  e a web          │      ┌──────────────┐      ┌───────────────┐      ┌──► Kindle (EPUB)
-                   ├────► │  IA (Claude) │ ───► │ edição do dia │ ───► ├──► E-mail no celular
-  meu-jornal.yaml ─┘      │ lê, filtra e │      │   (arquivo)   │      └──► Site com as edições
-  (seus interesses)       │    resume    │      └───────────────┘
-                          └──────────────┘
-```
+<img src="exemplos/como-funciona.svg" width="100%" alt="Seus feeds RSS e o arquivo meu-jornal.yaml vão para o Claude, que escolhe, confere e resume as notícias. A edição do dia vai para o GitHub Actions, que monta e entrega no Kindle, no e-mail e no site.">
 
 Tudo mora num **repositório do GitHub** (uma pasta na nuvem com os arquivos do jornal).
 Todo dia, no horário que você escolher:
@@ -97,13 +92,15 @@ GitHub e Gmail são gratuitos para esse uso.
 
 ## Passo 1: crie a sua cópia do jornal
 
+<img src="exemplos/tutorial/passo-1.webp" width="100%" alt="A página do Aurora Gazette no GitHub, com o botão Use this template. Na frente, a janela Create a new repository, com o nome meu-jornal e a opção Private marcada como recomendada.">
+
 1. Entre no GitHub (crie a conta se ainda não tiver).
-2. Abra o repositório modelo e clique no botão verde **Use this template > Create a new repository**.
+2. Abra o [repositório modelo](https://github.com/bru-z/aurora-gazette) e clique no botão verde **Use this template > Create a new repository**.
 3. Dê um nome (ex.: `meu-jornal`) e escolha:
    - **Private** (privado, o mais indicado): os seus interesses e edições não ficam abertos na
      internet. Só os serviços que montam o jornal (GitHub, a IA e o seu e-mail) leem o que
-     precisam. Dá para usar Kindle e e-mail normalmente. O site (GitHub Pages) num repositório privado só funciona em planos pagos
-     do GitHub.
+     precisam. Dá para usar Kindle e e-mail normalmente. O site (GitHub Pages) num repositório
+     privado só funciona em planos pagos do GitHub.
    - **Public** (público): qualquer pessoa com o link pode ver os arquivos e as edições. Use
      se quiser o site gratuito.
 4. Clique em **Create repository**. Pronto: a partir daqui, tudo acontece na **sua** cópia.
@@ -119,6 +116,8 @@ GitHub e Gmail são gratuitos para esse uso.
 ---
 
 ## Passo 2: conte ao jornal quem você é
+
+<img src="exemplos/tutorial/passo-2.webp" width="100%" alt="No arquivo meu-jornal.yaml, o nome Ana, as ferramentas de IA, as receitas práticas e o futebol estão destacados: é o que você troca. Ao lado, a primeira página que sai disso, A Gazeta da Manhã.">
 
 É aqui que o jornal vira **seu**. Os textos que vêm no arquivo são só um exemplo: troque pelos
 seus interesses.
@@ -191,6 +190,8 @@ prontos para copiar e um pedido para a IA preencher o arquivo por você, convers
 
 ## Passo 3: escolha quem escreve o jornal (a IA)
 
+<img src="exemplos/tutorial/passo-3.webp" width="100%" alt="Três caminhos. A: chave da API do Claude, sozinho, todo dia. B: tarefa agendada na assinatura do Claude, sozinho, todo dia. C: outra IA, como ChatGPT, Gemini ou Grok, em que você cola a edição.">
+
 Escolha **um** caminho. O A e o B são para o Claude; o C é para quem usa outra IA.
 
 ### Caminho A: chave da API (recomendado: tudo automático)
@@ -220,15 +221,18 @@ Pronto: todo dia, no horário marcado, o próprio GitHub chama a IA, salva a edi
      trocando o nome do repositório pelo seu.
    - **Trigger > Schedule**: diário, no horário em que quer o jornal (uns 20 minutos antes de
      quando quer ler; o horário aqui é o seu horário local).
-   - **Repository**: o seu repositório do jornal.
+   - **Repository**: o seu repositório do jornal. Se não achar este campo ou o próximo, abra
+     **Advanced settings**.
    - **Cloud environment**: o ambiente padrão tem a rede limitada e pode bloquear os sites de
-     notícia. Edite o ambiente, deixe **Network access** em **Limited** e escreva em **Allowed
-     domains** os sites que estão em `feeds` e `sites` no seu `meu-jornal.yaml`, um por linha
-     (só o começo do endereço, como `tecnoblog.net`). Depois da primeira execução, a lista
-     pronta aparece no GitHub, em **Actions**, no passo "Conferir a configuração". Mesmo com um site bloqueado, a IA consegue ler com a ferramenta de busca
-     dela, só que com mais esforço.
+     notícia. Edite o ambiente, deixe **Network access** em **Limited**, com **Allow package
+     managers** marcado, e escreva em **Allowed domains** os sites que estão em `feeds` e `sites`
+     no seu `meu-jornal.yaml`, um por linha (só o começo do endereço, como `tecnoblog.net`).
+     Depois da primeira execução, a lista pronta aparece no GitHub, em **Actions**, no passo
+     "Conferir a configuração". Mesmo com um site bloqueado, a IA consegue ler com a ferramenta
+     de busca dela, só que com mais esforço.
    - **Modelo**: o que preferir (o Opus escreve melhor; o Sonnet gasta menos do seu limite).
-4. Clique em **Create** e depois em **Run now** para testar.
+4. Clique em **Create**. O botão **Run now**, que roda na hora, fica para o [Passo 6](#passo-6-o-primeiro-jornal):
+   antes, configure o envio nos Passos 4 e 5.
 
 > Existe também a opção **Full**, que libera a internet inteira. É mais prática, mas menos segura: a
 > tarefa lê páginas de fora e pode mudar o seu repositório. Prefira a lista de sites.
@@ -242,6 +246,8 @@ sozinha. Neste caminho você **não** precisa da `ANTHROPIC_API_KEY`.
 > (dezembro de 2026), mas você repete os passos em cada edição. O ChatGPT e o jeito 2 ainda não foram testados.
 
 **Jeito 1: à mão, com qualquer chat que pesquise na web**
+
+Faça os Passos 4 e 5 antes de salvar a primeira edição, porque é ao salvar que ela é enviada.
 
 1. Abra um chat novo, com a pesquisa na web ligada, e cole este pedido:
 
@@ -294,6 +300,8 @@ Neste caminho você também **não** precisa da `ANTHROPIC_API_KEY`.
 
 ## Passo 4: o e-mail que faz as entregas
 
+<img src="exemplos/tutorial/passo-4.webp" width="100%" alt="A senha de app de 16 letras, criada na conta Google com o nome Jornal, vai para os segredos do GitHub, em Actions secrets: GMAIL_USUARIO e GMAIL_SENHA_APP, com os valores escondidos.">
+
 O jornal é entregue por um Gmail (pode ser o seu). O Gmail não aceita a senha normal para
 envios automáticos; ele usa uma **senha de app**.
 
@@ -320,6 +328,8 @@ envios automáticos; ele usa uma **senha de app**.
 ---
 
 ## Passo 5: escolha onde quer receber
+
+<img src="exemplos/tutorial/passo-5.webp" width="100%" alt="O mesmo jornal num Kindle, num celular e numa página da web. Embaixo de cada um, a chave que liga ou desliga: kindle true, email true e site false.">
 
 Pode ligar mais de um no `entrega` do `meu-jornal.yaml`. O Kindle e o e-mail já vêm ligados:
 **desligue (`false`) o que não for usar**, senão a execução fica vermelha pedindo o segredo que falta.
@@ -364,6 +374,8 @@ Depois da próxima execução, o endereço aparece em **Settings > Pages** (algo
 
 ## Passo 6: o primeiro jornal
 
+<img src="exemplos/tutorial/passo-6.webp" width="100%" alt="A aba Actions com o Jornal do dia e o botão Run workflow. Os cinco passos estão certos: conferir a configuração, escrever a edição com a IA, montar o EPUB e o e-mail, enviar ao Kindle e enviar por e-mail. Ao lado, o jornal no Kindle.">
+
 **No caminho A:**
 
 1. Abra a aba **Actions** do seu repositório e clique em **Jornal do dia** à esquerda.
@@ -385,6 +397,8 @@ pasta `edicoes`. O **Run workflow** só serve depois, para mandar de novo uma ed
 ---
 
 ## Passo 7: o horário da entrega
+
+<img src="exemplos/tutorial/passo-7.webp" width="100%" alt="No arquivo jornal.yml, a linha cron 0 9 * * *. Dois relógios mostram que 9h em UTC são 6h em Brasília. O sol já está alto.">
 
 **Caminho A:** o horário está no arquivo `.github/workflows/jornal.yml`, na linha
 `cron: "0 9 * * *"`. Ele é em **UTC** (3 horas a mais que Brasília):
@@ -410,6 +424,8 @@ O GitHub às vezes atrasa o início em alguns minutos (em dias cheios, mais). Se
 - **Mudar o jornal**: edite o `meu-jornal.yaml` a qualquer hora. A próxima edição já sai
   diferente. Dica: depois de uma semana, releia as edições e afine o `o_que_entra` das
   seções ("menos notícias de lançamento de celular", "mais receitas vegetarianas").
+- **Refazer a edição de hoje**: se ela já existe, a IA não escreve outra. Apague o arquivo do dia na pasta
+  `edicoes` (abra o arquivo, menu **⋯ > Delete file**) e rode de novo, como no Passo 6.
 - **Pedir para a IA mudar por você**: abra o seu repositório no
   [Claude Code](https://claude.ai/code) e peça em português ("acrescente uma seção de
   xadrez aos domingos", "deixe o e-mail com letra maior").
@@ -433,7 +449,7 @@ O GitHub às vezes atrasa o início em alguns minutos (em dias cheios, mais). Se
 | "o texto parece cortado no fim", "não há nenhuma matéria" | A edição chegou pela metade e não foi enviada. Caminho C: copie a resposta da IA de novo, até o fim. Caminhos A e B: rode de novo. |
 | "A edição ficou grande demais" | Diminua o `tempo_de_leitura` ou o número de seções no `meu-jornal.yaml`. |
 | "não é um modelo do Claude" | O campo `modelo` só aceita modelos do Claude. Para usar outra IA, siga o caminho C (Passo 3). |
-| "falta o cabeçalho YAML" (caminho C) | A edição precisa começar pela linha `---`. Apague o que a IA escreveu antes dela, como "```" ou "Aqui está", e o "```" que sobrar no fim. |
+| "falta o cabeçalho YAML" (caminho C) | A edição precisa começar pela linha `---`. Apague o que a IA escreveu antes dela, como ` ``` ` ou "Aqui está", e o ` ``` ` que sobrar no fim. |
 | Erro de crédito/billing da API | Coloque créditos na plataforma da Anthropic. |
 | "O e-mail recusou o login" | A `GMAIL_SENHA_APP` precisa ser a senha de app de 16 letras, não a senha normal. Confira também a verificação em duas etapas. |
 | Execução verde, mas nada no Kindle | Confira se o Gmail está na lista de e-mails aprovados da Amazon (Passo 5) e se o `KINDLE_EMAIL` está certo. A entrega pode levar até uns 10 minutos. |
@@ -441,6 +457,7 @@ O GitHub às vezes atrasa o início em alguns minutos (em dias cheios, mais). Se
 | Não acho a "senha de app" no Google | Algumas contas não têm (veja o Passo 4). Crie um Gmail comum só para enviar. |
 | Um feed não abriu ou "demorou demais" | Aparece como aviso amarelo; o jornal sai do mesmo jeito. Confira o endereço ou troque o feed. |
 | O jornal não saiu num dia | Veja a aba Actions. Para mandar de novo uma edição: **Run workflow** com a data dela (`AAAA-MM-DD`). |
+| Mudei a configuração, rodei de novo e veio o mesmo jornal | A edição de hoje já existia. Apague o arquivo dela na pasta `edicoes` e rode de novo. |
 | Repetiu um assunto de ontem | A IA lê os títulos dos últimos 7 dias; deixe a regra mais clara no `o_que_entra`. |
 | O site não aparece | Settings > Pages > Source precisa estar em **GitHub Actions**, e o repositório, público. |
 | Parou de rodar depois de muito tempo | O GitHub pausa agendamentos de repositórios sem atividade por 60 dias. Como o jornal salva uma edição por dia, isso não costuma acontecer; se acontecer, a aba Actions mostra um botão para reativar. |
@@ -458,7 +475,7 @@ O GitHub às vezes atrasa o início em alguns minutos (em dias cheios, mais). Se
 | `prompts/regras.md` | As regras gerais que a IA segue (fontes, imagens, formato) |
 | `rotina/prompt-rotina.md` | O texto da tarefa agendada (caminhos B e C) |
 | `guia/FORMATO.md` | O formato de uma edição, para quem quiser escrever à mão |
-| `scripts/` | Os programas: ler feeds, escrever com a IA, montar o EPUB e o e-mail, enviar |
+| `scripts/` | Os programas: ler feeds, escrever com a IA, conferir, montar o EPUB e o e-mail, enviar |
 | `estilo/` | O visual (Kindle e e-mail/site) |
 | `ilustracoes/` | As imagens fixas do jornal: quatro gravuras de exemplo e as que você enviar |
 | `fontes/` | As letras do jornal, todas de licença livre |

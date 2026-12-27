@@ -55,7 +55,7 @@ pedido para a IA preencher tudo por você, conversando.
 2. Edite o `meu-jornal.yaml` com os seus interesses, seções, sites e imagens ([veja como](PERSONALIZAR.md)).
 3. Escolha a IA: uma chave da API do Claude (`ANTHROPIC_API_KEY`) ou uma tarefa agendada do Claude Code. Usa outra? [Veja como](TUTORIAL.md#caminho-c-outra-ia-chatgpt-gemini-grok).
 4. Configure os segredos de envio (`GMAIL_USUARIO`, `GMAIL_SENHA_APP`, `KINDLE_EMAIL`, `EMAIL_DESTINO`) e desligue no `meu-jornal.yaml` as entregas que não for usar.
-5. Rode **Actions > Jornal do dia > Run workflow** e confira o seu primeiro jornal.
+5. Rode **Actions > Jornal do dia > Run workflow** (ou **Run now**, na tarefa agendada do Claude) e confira o seu primeiro jornal.
 
 ### Como foi feito
 
@@ -121,7 +121,7 @@ a request that lets an AI fill it all in for you, by chatting.
 2. Edit `my-newspaper.yaml` with your interests, sections, sites and images ([see how](PERSONALIZE.en.md)).
 3. Pick the AI: a Claude API key (`ANTHROPIC_API_KEY`) or a Claude Code scheduled task. Using another one? [See how](TUTORIAL.en.md#path-c-another-ai-chatgpt-gemini-grok).
 4. Set the delivery secrets (`GMAIL_USER`, `GMAIL_APP_PASSWORD`, `KINDLE_EMAIL`, `EMAIL_TO`) and turn off in `my-newspaper.yaml` the deliveries you won't use.
-5. Run **Actions > Jornal do dia / Daily newspaper > Run workflow** and check your first newspaper.
+5. Run **Actions > Jornal do dia / Daily newspaper > Run workflow** (or **Run now**, in the Claude scheduled task) and check your first newspaper.
 
 ### How it was built
 

@@ -260,8 +260,9 @@ Copy the answer into `my-newspaper.yaml` and save.
 
 ## After you change it
 
-- Run the newspaper in **Actions > Jornal do dia / Daily newspaper > Run workflow**. If there is a typo, the step that
-  checks the settings turns red and says what to fix.
+- The change takes effect from the next edition on. To see it right away, delete today's file in the `edicoes` folder,
+  if there is one, and [run the newspaper again](TUTORIAL.en.md#step-6-your-first-newspaper).
+- If there is a typo, the "Check settings" step, under the **Actions** tab, turns red and says what to fix.
 - Read it for a week and fine-tune: "fewer phone launches", "more vegetarian recipes".
 - Want to change colors, margins or something not listed here? The styles are in `estilo/`, and you can ask for the
   change in plain words in [Claude Code](https://claude.ai/code).
