@@ -145,7 +145,7 @@ jobs:
             echo "Nenhuma edição para entregar agora. / No edition to deliver now."
           fi
 
-      - name: Conferir e montar / Check and build
+      - name: Montar o EPUB e o e-mail / Build EPUB and email
         id: montar
         if: steps.qual.outputs.arquivos != ''
         env:
@@ -223,7 +223,7 @@ jobs:
         env:
           RUINS: ${{ steps.montar.outputs.ruins }}
         run: |
-          echo "::error::Não foi entregue, por ter um problema: $RUINS. Veja o motivo no passo 'Conferir e montar'. / Not delivered because of a problem: $RUINS. See why in the 'Check and build' step."
+          echo "::error::Não foi entregue, por ter um problema: $RUINS. Veja o motivo no passo 'Montar o EPUB e o e-mail'. / Not delivered because of a problem: $RUINS. See why in the 'Build EPUB and email' step."
           exit 1
 
   site:
