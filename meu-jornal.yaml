@@ -18,7 +18,7 @@ jornal:
   lema: "Notícias · Ideias · Cultura"  # linha pequena acima do nome (pode apagar o texto)
   cidade: "Sua cidade"                 # aparece na linha da data: "Sua cidade, segunda-feira, ..."
   fuso_horario: "America/Sao_Paulo"    # Brasília. Lista: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
-  # primeira_edicao: 2027-01-04        # opcional: a partir daqui a capa mostra "Edição nº"
+  # primeira_edicao: 2027-01-04        # opcional (ano-mês-dia): a partir daqui a capa mostra "Edição nº"
   idioma: "português do Brasil"
 
 # Quem vai ler. Quanto mais detalhe, melhor a IA escolhe as notícias.
@@ -83,7 +83,7 @@ secoes:
 # O modelo precisa ser do Claude. Usa ChatGPT, Gemini ou Grok? Deixe como está e siga o caminho C.
 ia:
   modelo: "claude-opus-5-6"   # troque por "claude-sonnet-5-6" para gastar cerca de metade
-  esforco: "medium"           # low, medium ou high: quanto a IA pensa antes de escrever
+  esforco: "medium"           # quanto a IA pensa antes de escrever: low, medium ou high (também aceita xhigh e max, que gastam bem mais)
   pesquisar_na_web: true      # deixa a IA buscar na web além dos feeds (custa um pouco mais)
   max_pesquisas: 8            # limite de buscas na web por edição
   noticias_por_feed: 15       # quantas notícias recentes ler de cada feed

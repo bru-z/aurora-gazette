@@ -23,7 +23,7 @@ frase_do_dia:        # opcional
 ---
 ```
 
-Se um texto tiver dois-pontos (`:`), coloque-o entre aspas.
+Se um texto tiver dois-pontos (`:`), coloque-o entre aspas. A `data` precisa ser a mesma do nome do arquivo.
 
 ## Corpo
 
@@ -51,7 +51,9 @@ e fotos) ou entra sem fundo (gravuras e desenhos em fundo claro). Para escolher,
 `{.moldura}` ou `{.recorte}` logo depois do `)`. Logotipo: `{.logo}` (sai pequeno).
 No Wikimedia Commons, use o arquivo original ou a miniatura de 960px.
 Se a imagem não baixar, ela só fica de fora. Use só imagens de domínio público ou licença
-aberta (Wikimedia Commons, The Met Open Access, Art Institute of Chicago, Cleveland Museum of Art).
+aberta (Wikimedia Commons, The Met Open Access, Art Institute of Chicago, Cleveland Museum of Art), e confira a
+licença na página de cada uma. Em CC BY e CC BY-SA, o crédito precisa ter o autor, a licença e o link:
+`[Foto: Nome do autor, [CC BY-SA 4.0](https://pagina-da-imagem)]{.credito}`.
 
 ## Tabuleiro de xadrez (opcional)
 
@@ -70,6 +72,7 @@ legenda: Brancas jogam e ganham material.
 
 ```
 python3 -m pip install -r requirements.txt   # e o pandoc instalado
+python3 scripts/conferir.py edicoes/AAAA-MM-DD.md      # diz se falta ou sobrou alguma coisa
 python3 scripts/montar_epub.py edicoes/AAAA-MM-DD.md -o saida
 python3 scripts/montar_html.py email edicoes/AAAA-MM-DD.md -o saida
 ```

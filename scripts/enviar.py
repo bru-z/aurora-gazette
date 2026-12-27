@@ -11,14 +11,17 @@ que também funciona):
     GMAIL_USUARIO    (GMAIL_USER) o Gmail que envia
     GMAIL_SENHA_APP  (GMAIL_APP_PASSWORD) a senha de app desse Gmail (não é a senha normal)
     KINDLE_EMAIL     o endereço Send to Kindle (termina em @kindle.com)
-    EMAIL_DESTINO    (EMAIL_TO) para onde vai o jornal por e-mail (pode ser mais de um, separados por vírgula)
-    SMTP_SERVIDOR    (SMTP_SERVER) opcional, para quem não usa Gmail (ex.: smtp.office365.com:587)
+    EMAIL_DESTINO    (EMAIL_TO) para onde vai o jornal por e-mail (pode ser mais de um, separados por
+                     vírgula; cada pessoa recebe o seu, sem ver o endereço das outras)
+    SMTP_SERVIDOR    (SMTP_SERVER) opcional, para quem não usa Gmail (ex.: smtp.mail.me.com:587, do iCloud).
+                     Outlook e Hotmail não servem: a Microsoft não aceita mais senha nesse tipo de envio.
 
-Se um segredo necessário não estiver configurado, o script avisa e não envia nada.
+Se um segredo necessário não estiver configurado, o script explica, não envia nada e termina com erro.
 """
 from __future__ import annotations
 
 import argparse
+import html
 import os
 import re
 import smtplib
@@ -60,17 +63,18 @@ def conectar() -> smtplib.SMTP:
     return smtp
 
 
-def faltando(*nomes: str) -> list[str]:
-    return [n for n in nomes if not env(n)]
+def exigir(entrega: str, chave: str, *nomes: str) -> None:
+    """Sem os segredos não há envio: explica o que falta e termina com erro, para ninguém achar que foi."""
+    falta = [SINONIMOS.get(n, n) if EN else n for n in nomes if not env(n)]
+    if falta:
+        sys.exit(f"::error::{entrega}: missing secret {', '.join(falta)}. Nothing was sent. Create it under "
+                 f"Settings > Secrets and variables > Actions, or turn this delivery off ({chave}: false)." if EN else
+                 f"::error::{entrega}: falta o segredo {', '.join(falta)}. Nada foi enviado. Crie em "
+                 f"Settings > Secrets and variables > Actions, ou desligue essa entrega ({chave}: false).")
 
 
 def enviar_kindle(epubs: list[Path]) -> None:
-    falta = faltando("GMAIL_USUARIO", "GMAIL_SENHA_APP", "KINDLE_EMAIL")
-    falta = [SINONIMOS.get(f, f) for f in falta] if EN else falta
-    if falta:
-        print(f"::warning::Kindle: missing secret {', '.join(falta)}. Nothing was sent." if EN else
-              f"::warning::Kindle: falta o segredo {', '.join(falta)}. Nada foi enviado.")
-        return
+    exigir("Kindle", "kindle", "GMAIL_USUARIO", "GMAIL_SENHA_APP", "KINDLE_EMAIL")
     with conectar() as smtp:
         for arq in epubs:
             msg = EmailMessage()
@@ -85,26 +89,20 @@ def enviar_kindle(epubs: list[Path]) -> None:
 
 
 def enviar_email(pagina: Path, anexo: Path | None) -> None:
-    falta = faltando("GMAIL_USUARIO", "GMAIL_SENHA_APP", "EMAIL_DESTINO")
-    falta = [SINONIMOS.get(f, f) for f in falta] if EN else falta
-    if falta:
-        print(f"::warning::Email: missing secret {', '.join(falta)}. Nothing was sent." if EN else
-              f"::warning::E-mail: falta o segredo {', '.join(falta)}. Nada foi enviado.")
-        return
+    exigir("Email" if EN else "E-mail", "email", "GMAIL_USUARIO", "GMAIL_SENHA_APP", "EMAIL_DESTINO")
+    destinos = [d.strip() for d in re.split(r"[,;\n]", env("EMAIL_DESTINO")) if d.strip()]
     texto = pagina.read_text(encoding="utf-8")
     titulo = re.search(r"<title>(.*?)</title>", texto, re.S)
     manchete = re.search(r'<div class="manchete">(.*?)</div>', texto, re.S)
     assunto = titulo.group(1) if titulo else pagina.stem
     if manchete:
         assunto += f": {manchete.group(1)}"
-    import html as _html
-    assunto = _html.unescape(assunto)
+    assunto = " ".join(html.unescape(assunto).split())  # o assunto não pode ter quebra de linha
 
     cid = make_msgid(domain="jornal.local")
     texto = texto.replace('src="cid:cabecalho"', f'src="cid:{cid[1:-1]}"')
     msg = EmailMessage()
     msg["From"] = env("GMAIL_USUARIO")
-    msg["To"] = ", ".join(d.strip() for d in env("EMAIL_DESTINO").split(",") if d.strip())
     msg["Subject"] = assunto
     msg.set_content("Today's newspaper is in the body of this email (open it in an app that shows HTML)."
                     if EN else
@@ -117,9 +115,24 @@ def enviar_email(pagina: Path, anexo: Path | None) -> None:
     if anexo and anexo.exists():
         msg.add_attachment(anexo.read_bytes(), maintype="application",
                            subtype="epub+zip", filename=anexo.name)
+    # Um envio para cada pessoa: ninguém vê o endereço dos outros. Os endereços também não vão para o
+    # registro da execução, que num repositório público qualquer um pode ler.
+    recusados = []
     with conectar() as smtp:
-        smtp.send_message(msg)
-    print(f"Enviado por e-mail: {assunto}")
+        for n, destino in enumerate(destinos, 1):
+            del msg["To"]
+            msg["To"] = destino
+            try:
+                smtp.send_message(msg)
+            except smtplib.SMTPRecipientsRefused:
+                recusados.append(n)
+    enviados = len(destinos) - len(recusados)
+    print(f"Sent by email to {enviados} of {len(destinos)}: {assunto}" if EN else
+          f"Enviado por e-mail para {enviados} de {len(destinos)}: {assunto}")
+    if recusados:
+        quais = ", ".join(f"nº {n}" if not EN else f"#{n}" for n in recusados)
+        sys.exit(f"::error::The email server refused address {quais} in EMAIL_TO. Check the spelling." if EN else
+                 f"::error::O e-mail recusou o endereço {quais} do EMAIL_DESTINO. Confira se está escrito certo.")
 
 
 def main() -> None:
@@ -139,7 +152,7 @@ if __name__ == "__main__":
     try:
         main()
     except smtplib.SMTPAuthenticationError:
-        sys.exit("The email server refused the login. Check GMAIL_USER and GMAIL_APP_PASSWORD "
+        sys.exit("::error::The email server refused the login. Check GMAIL_USER and GMAIL_APP_PASSWORD "
                  "(it must be the 16-letter app password, not your normal password)." if EN else
-                 "O e-mail recusou o login. Confira GMAIL_USUARIO e GMAIL_SENHA_APP "
+                 "::error::O e-mail recusou o login. Confira GMAIL_USUARIO e GMAIL_SENHA_APP "
                  "(precisa ser a senha de app de 16 letras, não a senha normal).")

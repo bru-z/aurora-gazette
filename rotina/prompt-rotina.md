@@ -13,7 +13,8 @@ Você vai escrever a edição de hoje do meu jornal pessoal e salvar no reposit�
 repositório monta o EPUB e o e-mail e me entrega. Seu trabalho é só o conteúdo. Ninguém
 vai revisar antes de sair, então só escreva o que você conferiu.
 
-1. Instale o que falta: `python3 -m pip install -r requirements.txt`.
+1. Instale o que falta: `python3 -m pip install -r requirements.txt`. Se o comando `pandoc` não
+   existir, instale também: `apt-get update && apt-get install -y pandoc`.
 2. Gere as instruções do dia: `python3 scripts/escrever_edicao.py --instrucoes > /tmp/instrucoes.md`
    e leia `/tmp/instrucoes.md` inteiro. Ele diz quem eu sou, do que gosto, quais seções
    entram hoje, as regras e o formato do arquivo, e traz as notícias dos feeds RSS.
@@ -23,7 +24,10 @@ vai revisar antes de sair, então só escreva o que você conferiu.
 3. Se `edicoes/AAAA-MM-DD.md` de hoje já existir, pare e diga isso.
 4. Escreva `edicoes/AAAA-MM-DD.md` (data de hoje no fuso do `meu-jornal.yaml`) seguindo
    as instruções. Abra os links que for citar para conferir; não invente nada.
-5. Confira que monta sem erro: `python3 scripts/montar_epub.py edicoes/AAAA-MM-DD.md -o /tmp/saida`.
+5. Confira se está completa: `python3 scripts/conferir.py edicoes/AAAA-MM-DD.md`. Se der erro ou avisar
+   que falta uma seção de hoje, arrume e confira de novo. Depois veja se monta:
+   `python3 scripts/montar_epub.py edicoes/AAAA-MM-DD.md -o /tmp/saida`. Se não conseguir arrumar,
+   não salve a edição: pare e explique o que houve.
 6. Faça commit só desse arquivo, com a mensagem `Edição AAAA-MM-DD`, e faça push direto
    para o branch `main` (não crie outro branch nem pull request).
 7. Termine com um resumo curto: a manchete do dia e qualquer fonte que não abriu.

@@ -17,10 +17,13 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import conferir
 import montar_epub as m
 
 RAIZ = m.RAIZ
 CSS_WEB = RAIZ / "estilo" / "web.css"
+
+
 def css_das_fontes(site: bool) -> str:
     """No site, a fonte das seções escolhida no meu-jornal.yaml. No e-mail, a maioria dos
     leitores ignora fontes de fora, então fica a serifada padrão."""
@@ -51,7 +54,8 @@ def corpo_em_html(corpo: str) -> tuple[str, list[tuple[str, str]]]:
             linhas += ["::: em-cartaz", "", "::: em-cartaz-titulo", m.TX["em_cartaz"], ":::", ""]
             continue
         linhas.append(linha)
-    r = subprocess.run(["pandoc", "--from", "markdown+ascii_identifiers", "--to", "html5"],
+    r = subprocess.run(["pandoc", "--from", "markdown+ascii_identifiers", "--to", "html5",
+                        "--lua-filter", str(m.LIMPEZA)],
                        input="\n".join(linhas), capture_output=True, text=True, check=True)
     return r.stdout, secoes
 
@@ -134,8 +138,13 @@ def montar_site(pasta: Path) -> None:
     edicoes = sorted((RAIZ / "edicoes").glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md"),
                      reverse=True)
     itens = []
+    en = m.CFG["lingua"] == "en"
     voltar = f'<div class="rodape"><a href="index.html">{m.TX["todas"]}</a></div>'
     for p in edicoes:
+        erros = conferir.problemas(p.read_text(encoding="utf-8"), en)
+        if erros:  # uma edição com problema não pode derrubar o site inteiro
+            m.aviso(f"{p.name}: " + ("left out of the site: " if en else "ficou fora do site: ") + "; ".join(erros))
+            continue
         texto, meta = edicao_html(p, "cabecalho.png", voltar, extra_css=FONTES_SITE)
         (pasta / f"{p.stem}.html").write_text(texto, encoding="utf-8")
         itens.append(f'<li><div class="data">{html.escape(m.linha_da_data(meta["data"]))}</div>'
@@ -144,7 +153,7 @@ def montar_site(pasta: Path) -> None:
              '<div class="cabecalho"><img src="cabecalho.png" alt=""></div>'
              f'<h1>{m.TX["edicoes"]}</h1><ul class="lista">' + "".join(itens) + "</ul>")
     (pasta / "index.html").write_text(pagina(m.NOME, miolo, FONTES_SITE), encoding="utf-8")
-    print(f"Site pronto em {pasta}/ ({len(edicoes)} edições)")
+    print(f"Site pronto em {pasta}/ ({len(itens)} edições)")
 
 
 def main() -> None:

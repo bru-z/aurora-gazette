@@ -188,8 +188,8 @@ look:
 
 You can also ask within a section, in `what_goes_in`: "always with an image of the work and the name of the museum".
 
-- The AI uses **only public-domain or openly licensed images**, with the credit below. Photos from news sites stay
-  out, for copyright reasons.
+- The AI uses **only public-domain or openly licensed images**: it checks the license on the image's page and adds
+  the credit below. Photos from news sites stay out, for copyright reasons.
 - On the Kindle they come out in shades of gray, and paintings get a frame. In the email and on the site they are in color.
 - If an image doesn't open, the story runs without it on the Kindle.
 
@@ -205,6 +205,13 @@ look:
 
 In the picture at the top of this page, The Art Notebook uses `blackletter`, Bytes & Coffee uses `classic` and Set the
 Table uses `script`. The text of the stories follows the typeface you chose on your Kindle.
+
+| Typeface | Kindle | Email | Site |
+|---|:-:|:-:|:-:|
+| Newspaper's name | ✅ | ✅ | ✅ |
+| Section titles | ✅ | — | ✅ |
+
+In the email, section titles always use the regular typeface, because almost no email app shows any other.
 
 ## 6. The tone, length and language
 

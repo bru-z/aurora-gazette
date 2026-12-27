@@ -25,7 +25,7 @@ frase_do_dia:                    # quote of the day (optional)
 ---
 ```
 
-If a text has a colon (`:`), put it in quotes.
+If a text has a colon (`:`), put it in quotes. The `data` must be the same date as the file name.
 
 ## Body
 
@@ -53,7 +53,9 @@ On the Kindle, the image is downloaded, turned grayscale and either gets a simpl
 background). To choose, put `{.moldura}` (frame) or `{.recorte}` (cut-out) right after the `)`.
 Logo: `{.logo}` (comes out small). On Wikimedia Commons, use the original file or the 960px
 thumbnail. If the image doesn't download, it's simply left out. Only
-use public-domain or openly licensed images.
+use public-domain or openly licensed images, and check the license on each one's page. For CC BY and CC BY-SA,
+the credit must have the author, the license and the link:
+`[Photo: Author's name, [CC BY-SA 4.0](https://image-page)]{.credito}`.
 
 ## Chess board (optional)
 
@@ -72,6 +74,7 @@ legenda: White to play and win material.
 
 ```
 python3 -m pip install -r requirements.txt   # and pandoc installed
+python3 scripts/conferir.py edicoes/YYYY-MM-DD.md      # tells you if something is missing or left over
 python3 scripts/montar_epub.py edicoes/YYYY-MM-DD.md -o out
 python3 scripts/montar_html.py email edicoes/YYYY-MM-DD.md -o out
 ```

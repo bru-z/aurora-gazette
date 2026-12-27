@@ -17,6 +17,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 import yaml
@@ -27,6 +28,7 @@ ARQUIVOS = [RAIZ / "meu-jornal.yaml", RAIZ / "my-newspaper.yaml"]
 DIAS_CURTOS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"]
 DAYS_SHORT = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 FONTES = ["classica", "gotica", "cursiva"]
+ESFORCOS = ["low", "medium", "high", "xhigh", "max"]
 
 # Chaves em inglês do my-newspaper.yaml -> chaves internas (em português)
 ALIASES = {
@@ -91,10 +93,22 @@ def lingua_de(idioma: str) -> str:
     return "en" if t.startswith(("en", "ingl")) else "pt"
 
 
+def ler_data(valor) -> dt.date:
+    """Aceita 2027-01-04, com ou sem aspas. Qualquer outra coisa é ValueError."""
+    if isinstance(valor, dt.datetime):
+        return valor.date()
+    if isinstance(valor, dt.date):
+        return valor
+    return dt.datetime.strptime(str(valor).strip(), "%Y-%m-%d").date()
+
+
 def carregar(caminho: Path | None = None) -> dict:
     caminho = caminho or arquivo()
     try:
         cfg = yaml.safe_load(caminho.read_text(encoding="utf-8")) or {}
+    except ValueError as erro:  # uma data que não existe, como 2027-02-30
+        sys.exit(f"Data impossível em / Impossible date in {caminho.name}: {erro}\n"
+                 "Use ano-mês-dia / Use year-month-day: 2027-01-04")
     except yaml.YAMLError as erro:
         sys.exit(f"Erro de digitação / Typo in {caminho.name}:\n{erro}\n"
                  "Dica: confira os espaços no começo da linha e dois-pontos sem aspas.\n"
@@ -162,6 +176,18 @@ def secoes_do_dia(cfg: dict, data: dt.date) -> list[dict]:
     return [s for s in cfg["secoes"] if not s.get("dias") or dia in s["dias"]]
 
 
+def dominios(cfg: dict) -> list[str]:
+    """Os sites dos feeds e das páginas das seções, para liberar na rede da tarefa agendada."""
+    achados = []
+    for s in cfg["secoes"]:
+        if isinstance(s, dict):
+            for url in [*(s.get("feeds") or []), *(s.get("sites") or [])]:
+                dominio = urlsplit(str(url)).hostname
+                if dominio and dominio not in achados:
+                    achados.append(dominio)
+    return achados
+
+
 def problemas(cfg: dict) -> list[str]:
     en = cfg["lingua"] == "en"
     erros = []
@@ -203,8 +229,16 @@ def problemas(cfg: dict) -> list[str]:
         if arq and not (RAIZ / arq).exists():
             erro(f"visual.ilustracoes.{k}: não achei o arquivo {arq}",
                  f"look.illustrations: file not found: {arq}")
-    if cfg["ia"]["esforco"] not in ("low", "medium", "high", "xhigh", "max"):
-        erro("ia.esforco deve ser low, medium ou high", "ai.effort must be low, medium or high")
+    if cfg["jornal"].get("primeira_edicao"):
+        valor = cfg["jornal"]["primeira_edicao"]
+        try:
+            ler_data(valor)
+        except ValueError:
+            erro(f"jornal.primeira_edicao precisa ser ano-mês-dia, como 2027-01-04 (está: {valor})",
+                 f"newspaper.first_edition must be year-month-day, like 2027-01-04 (it is: {valor})")
+    if cfg["ia"]["esforco"] not in ESFORCOS:
+        erro(f"ia.esforco deve ser um destes: {', '.join(ESFORCOS)}",
+             f"ai.effort must be one of: {', '.join(ESFORCOS)}")
     return erros
 
 
@@ -227,6 +261,11 @@ def main() -> None:
     print(f"{'Delivery' if en else 'Entrega'}: {', '.join(ent) or nada}")
     print(f"AI/IA: {cfg['ia']['modelo']}, effort {cfg['ia']['esforco']}, "
           f"web search {'on' if cfg['ia']['pesquisar_na_web'] else 'off'}")
+    if dominios(cfg):
+        print("Sites to allow in the scheduled task's network (path B only):" if en else
+              "Sites para liberar na rede da tarefa agendada (só no caminho B):")
+        for d in dominios(cfg):
+            print(f"  {d}")
     erros = problemas(cfg)
     if erros:
         print("\nPROBLEMS FOUND:" if en else "\nPROBLEMAS ENCONTRADOS:")

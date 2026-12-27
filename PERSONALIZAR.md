@@ -186,8 +186,8 @@ visual:
 
 Também dá para pedir em uma seção, no `o_que_entra`: "sempre com a imagem da obra e o nome do museu".
 
-- A IA usa **só imagens em domínio público ou com licença livre**, com o crédito embaixo. Fotos de sites de notícia
-  ficam de fora, por causa dos direitos autorais.
+- A IA usa **só imagens em domínio público ou com licença livre**: confere a licença na página da imagem e põe o
+  crédito embaixo. Fotos de sites de notícia ficam de fora, por causa dos direitos autorais.
 - No Kindle, elas saem em tons de cinza e as pinturas ganham moldura. No e-mail e no site, saem em cores.
 - Se a imagem não abrir, a matéria sai sem ela no Kindle.
 
@@ -203,6 +203,13 @@ visual:
 
 Na figura do alto desta página, o Caderno de Arte usa a `gotica`, o Bytes & Café usa a `classica` e o Mesa Posta
 usa a `cursiva`. O texto das matérias segue a letra que você escolheu no seu Kindle.
+
+| Letra | Kindle | E-mail | Site |
+|---|:-:|:-:|:-:|
+| Nome do jornal | ✅ | ✅ | ✅ |
+| Título das seções | ✅ | — | ✅ |
+
+No e-mail, o título das seções sai sempre na letra comum, porque quase nenhum aplicativo de e-mail mostra outras.
 
 ## 6. O tom, o tamanho e a língua
 

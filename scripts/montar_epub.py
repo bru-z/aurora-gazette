@@ -33,14 +33,18 @@ import imagens
 RAIZ = Path(__file__).resolve().parent.parent
 FONTES = RAIZ / "fontes"
 CSS = RAIZ / "estilo" / "jornal.css"
+LIMPEZA = RAIZ / "scripts" / "limpeza.lua"
 
 CFG = config.carregar()
 NOME = CFG["jornal"]["nome"]
 LEMA = CFG["jornal"]["lema"]
 CIDADE = CFG["jornal"].get("cidade") or ""
 PRIMEIRA_EDICAO = CFG["jornal"].get("primeira_edicao")
-if isinstance(PRIMEIRA_EDICAO, str):
-    PRIMEIRA_EDICAO = dt.date.fromisoformat(PRIMEIRA_EDICAO)
+if PRIMEIRA_EDICAO:
+    try:
+        PRIMEIRA_EDICAO = config.ler_data(PRIMEIRA_EDICAO)
+    except ValueError:
+        sys.exit("\n".join(config.problemas(CFG)))
 VISUAL = CFG["visual"]
 ILUS = VISUAL["ilustracoes"]
 ILUSTRACAO_DA_SECAO = {str(s.get("titulo", "")).strip(): s.get("ilustracao")
@@ -84,6 +88,11 @@ def arrumar_wikimedia(corpo: str) -> str:
     return re.sub(r"(https://upload\.wikimedia\.org/\S+?/thumb/\S+?/)(\d+)px-", trocar, corpo)
 
 
+def uma_linha(texto) -> str:
+    """Junta num texto só o que veio quebrado em várias linhas."""
+    return " ".join(str(texto).split())
+
+
 def ler_edicao(caminho: Path) -> tuple[dict, str]:
     texto = caminho.read_text(encoding="utf-8")
     m = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", texto, re.S)
@@ -94,11 +103,14 @@ def ler_edicao(caminho: Path) -> tuple[dict, str]:
     for campo in ("data", "manchete"):
         if not meta.get(campo):
             sys.exit(f"{caminho}: o cabeçalho precisa do campo '{campo}'.")
-    data = meta["data"]
-    if isinstance(data, str):
-        data = dt.date.fromisoformat(data)
-    meta["data"] = data
-    meta.setdefault("chamadas", [])
+    try:
+        meta["data"] = config.ler_data(meta["data"])
+    except ValueError:
+        sys.exit(f"{caminho}: a data precisa ser ano-mês-dia / the date must be year-month-day: 2027-01-04")
+    for campo in ("manchete", "linha_fina"):
+        if meta.get(campo):
+            meta[campo] = uma_linha(meta[campo])
+    meta["chamadas"] = [uma_linha(c) for c in meta.get("chamadas") or []]
     return meta, corpo
 
 
@@ -621,6 +633,7 @@ def montar(caminho: Path, pasta_saida: Path) -> Path:
             "--to", "epub3",
             "--output", str(destino.resolve()),
             "--metadata-file", "meta.yaml",
+            "--lua-filter", str(LIMPEZA),
             "--css", "jornal.css",
             "--epub-cover-image", "capa.jpg",
             "--epub-title-page=false",

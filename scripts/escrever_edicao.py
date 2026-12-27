@@ -20,10 +20,9 @@ import re
 import sys
 from pathlib import Path
 
-import yaml
-
 import coletar_feeds
 import config
+import conferir
 
 RAIZ = config.RAIZ
 EDICOES = RAIZ / "edicoes"
@@ -178,6 +177,11 @@ def instrucoes(cfg: dict, data: dt.date, coleta: dict) -> tuple[str, str]:
 
 # ---------------------------------------------------------------- Claude
 
+def parar(cfg: dict, pt: str, en: str) -> None:
+    """Termina com erro, na língua do jornal, sem salvar nada."""
+    sys.exit("::error::" + (en if cfg["lingua"] == "en" else pt))
+
+
 def escrever_com_claude(cfg: dict, system: str, usuario: str) -> str:
     import anthropic
 
@@ -189,6 +193,7 @@ def escrever_com_claude(cfg: dict, system: str, usuario: str) -> str:
                       "max_uses": int(ia.get("max_pesquisas", 8))})
     mensagens = [{"role": "user", "content": usuario}]
     textos: list[str] = []
+    motivo = None
     for _ in range(6):  # a busca na web pode pausar a resposta; continuamos de onde parou
         with client.beta.messages.stream(
             model=ia["modelo"],
@@ -206,30 +211,48 @@ def escrever_com_claude(cfg: dict, system: str, usuario: str) -> str:
         uso = resposta.usage
         print(f"  tokens: entrada {uso.input_tokens}, saída {uso.output_tokens} "
               f"({resposta.stop_reason})")
-        if resposta.stop_reason == "refusal":
-            sys.exit("A IA recusou escrever a edição. Revise o meu-jornal.yaml e tente de novo.")
-        if resposta.stop_reason != "pause_turn":
+        motivo = resposta.stop_reason
+        if motivo != "pause_turn":
             break
         mensagens.append({"role": "assistant", "content": resposta.content})
-    texto = "".join(textos)
+    # Só vale se a IA terminou de verdade: uma edição pela metade não é salva nem enviada.
+    if motivo == "refusal":
+        parar(cfg, "A IA recusou escrever a edição. Revise o meu-jornal.yaml e tente de novo.",
+              "The AI refused to write the edition. Review my-newspaper.yaml and try again.")
+    if motivo == "max_tokens":
+        parar(cfg, "A edição ficou grande demais e a IA parou no meio; nada foi salvo. Diminua o "
+                   "'tempo_de_leitura' ou o número de seções no meu-jornal.yaml.",
+              "The edition got too long and the AI stopped halfway; nothing was saved. Lower "
+              "'reading_time' or the number of sections in my-newspaper.yaml.")
+    if motivo not in ("end_turn", "stop_sequence"):
+        parar(cfg, f"A IA não terminou a edição ({motivo}); nada foi salvo. Rode de novo; se repetir, "
+                   "diminua o 'max_pesquisas' no meu-jornal.yaml.",
+              f"The AI did not finish the edition ({motivo}); nothing was saved. Run it again; if it "
+              "keeps happening, lower 'max_searches' in my-newspaper.yaml.")
+    return "".join(textos)
+
+
+def arrumar(cfg: dict, texto: str, data: dt.date) -> str:
+    """Tira o que a IA às vezes põe em volta do arquivo, acerta a data e confere se está completo."""
     achou = re.search(r"(?m)^---[ \t]*\n(?=(?:data|manchete):)", texto)
     if not achou:
-        sys.exit("A resposta da IA veio sem o cabeçalho '---'. Tente rodar de novo.")
-    return texto[achou.start():].strip() + "\n"
-
-
-def conferir(texto: str, data: dt.date) -> str:
-    m = re.match(r"^---\s*\n(.*?)\n---\s*\n", texto, re.S)
-    if not m:
-        sys.exit("A edição não tem o cabeçalho YAML entre linhas '---'.")
-    try:
-        meta = config.ler_cabecalho(m.group(1))
-    except yaml.YAMLError as erro:
-        sys.exit(f"O cabeçalho da edição tem erro: {erro}")
-    if not meta.get("manchete"):
-        sys.exit("A edição veio sem manchete.")
-    if str(meta.get("data")) != data.isoformat():
-        texto = re.sub(r"^data:.*$", f"data: {data.isoformat()}", texto, count=1, flags=re.M)
+        parar(cfg, "A resposta da IA veio sem o cabeçalho '---'; nada foi salvo. Tente rodar de novo.",
+              "The AI's reply came without the '---' header; nothing was saved. Try running it again.")
+    texto = texto[achou.start():].strip() + "\n"
+    if len(re.findall(r"(?m)^\s*```", texto)) % 2:  # sobrou o fim de um bloco de código
+        texto = re.sub(r"\n\s*```\s*\Z", "\n", texto)
+    partes = conferir.separar(texto)
+    if partes:
+        cabecalho, certa = partes[0], f"data: {data.isoformat()}"
+        if re.search(r"(?m)^data:", cabecalho):
+            novo = re.sub(r"(?m)^data:.*$", certa, cabecalho, count=1)
+        else:
+            novo = f"{certa}\n{cabecalho}"
+        texto = f"---\n{novo}\n---\n{partes[1]}"
+    erros = conferir.problemas(texto, cfg["lingua"] == "en", data)
+    if erros:
+        parar(cfg, "A edição veio com problema e não foi salva: " + "; ".join(erros),
+              "The edition has a problem and was not saved: " + "; ".join(erros))
     return texto
 
 
@@ -247,7 +270,11 @@ def main() -> None:
     erros = config.problemas(cfg)
     if erros:
         sys.exit("Arrume o meu-jornal.yaml antes:\n  " + "\n  ".join(erros))
-    data = dt.date.fromisoformat(a.data) if a.data else config.hoje(cfg)
+    try:
+        data = config.ler_data(a.data) if a.data else config.hoje(cfg)
+    except ValueError:
+        parar(cfg, f"A data precisa ser ano-mês-dia, como 2027-01-04 (veio: {a.data}).",
+              f"The date must be year-month-day, like 2027-01-04 (got: {a.data}).")
     destino = EDICOES / f"{data.isoformat()}.md"
     if destino.exists() and not a.forcar and not a.instrucoes:
         print(f"Edition {destino.name} already exists." if cfg["lingua"] == "en"
@@ -274,7 +301,7 @@ def main() -> None:
                  f"'{modelo}' não é um modelo do Claude. O caminho automático só funciona com o Claude; "
                  "para usar outra IA, veja o caminho C no TUTORIAL.md.")
     print(f"Escrevendo a edição de {data.isoformat()} com {modelo}...")
-    texto = conferir(escrever_com_claude(cfg, system, usuario), data)
+    texto = arrumar(cfg, escrever_com_claude(cfg, system, usuario), data)
     EDICOES.mkdir(exist_ok=True)
     destino.write_text(texto, encoding="utf-8")
     print(f"Saved: {destino.relative_to(RAIZ)}" if cfg["lingua"] == "en"

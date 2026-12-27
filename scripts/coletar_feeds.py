@@ -5,7 +5,7 @@
 Uso: python scripts/coletar_feeds.py [-o coleta.json]
 
 Guarda, por seção, título, link, data e um resumo curto de cada notícia das últimas
-`horas` horas (padrão 36). Um feed que falha só gera um aviso.
+`horas` horas (padrão 36). Um feed que falha ou demora demais só gera um aviso.
 """
 from __future__ import annotations
 
@@ -14,7 +14,9 @@ import datetime as dt
 import html
 import json
 import re
+import socket
 import sys
+import threading
 from calendar import timegm
 
 import feedparser
@@ -22,6 +24,8 @@ import feedparser
 import config
 
 USER_AGENT = "MeuJornalPessoal/1.0 (leitor de RSS pessoal)"
+ESPERA = 20   # segundos sem nenhuma resposta até desistir de um site
+LIMITE = 60   # segundos no total para cada feed, mesmo que ele responda aos pouquinhos
 
 
 def limpar(texto: str, limite: int = 500) -> str:
@@ -52,7 +56,37 @@ def ler_feed(url: str, desde: dt.datetime, maximo: int) -> list[dict]:
     return itens
 
 
+def com_limite(funcao, *args):
+    """Roda a função e desiste depois de LIMITE segundos: um site travado não pode parar o jornal."""
+    resultado = {}
+
+    def rodar() -> None:
+        try:
+            resultado["valor"] = funcao(*args)
+        except Exception as erro:  # noqa: BLE001
+            resultado["erro"] = erro
+
+    linha = threading.Thread(target=rodar, daemon=True)
+    linha.start()
+    linha.join(LIMITE)
+    erro = resultado.get("erro")
+    if linha.is_alive() or isinstance(erro, TimeoutError) or "timed out" in str(erro):
+        raise TimeoutError("o site demorou demais para responder / the site took too long to answer")
+    if erro:
+        raise erro
+    return resultado["valor"]
+
+
 def coletar(cfg: dict, horas: int = 36) -> dict:
+    antes = socket.getdefaulttimeout()
+    socket.setdefaulttimeout(ESPERA)
+    try:
+        return _coletar(cfg, horas)
+    finally:
+        socket.setdefaulttimeout(antes)
+
+
+def _coletar(cfg: dict, horas: int) -> dict:
     desde = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=horas)
     maximo = int(cfg["ia"]["noticias_por_feed"])
     saida = {}
@@ -60,7 +94,7 @@ def coletar(cfg: dict, horas: int = 36) -> dict:
         itens = []
         for url in s.get("feeds") or []:
             try:
-                novos = ler_feed(url, desde, maximo)
+                novos = com_limite(ler_feed, url, desde, maximo)
                 print(f"  {s['titulo']}: {len(novos):2d} de {url}", file=sys.stderr)
                 itens += novos
             except Exception as erro:  # noqa: BLE001

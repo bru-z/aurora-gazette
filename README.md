@@ -36,7 +36,7 @@ O jornal é um modelo: você troca o que quiser pelos **seus interesses**. Estes
 | **Os assuntos** | Arte, tecnologia, receitas, o seu time, xadrez, e também o que fica de fora |
 | **As seções** | "Obra do dia", "Receita da estação", só no fim de semana ou todo dia |
 | **De onde vêm as notícias** | Os sites de que você gosta, ou qualquer assunto pelo Google Notícias |
-| **As imagens fixas** | Um desenho seu na capa, no cabeçalho ou em cada seção |
+| **As imagens fixas** | Um desenho seu no cabeçalho e, no Kindle, também na capa e em cada seção |
 | **As imagens das matérias** | A IA procura uma que combine com o texto: pinturas, gravuras, retratos, ou nenhuma |
 | **As letras e o tom** | Clássica, gótica ou cursiva; sério, leve ou bem-humorado |
 
@@ -51,10 +51,10 @@ pedido para a IA preencher tudo por você, conversando.
 
 **👉 O [TUTORIAL.md](TUTORIAL.md) explica tudo passo a passo, sem precisar programar.** Em resumo:
 
-1. Clique em **Use this template** para criar a sua cópia.
+1. Clique em **Use this template** para criar a sua cópia, e escolha **Private** para o seu jornal não ficar aberto na internet.
 2. Edite o `meu-jornal.yaml` com os seus interesses, seções, sites e imagens ([veja como](PERSONALIZAR.md)).
 3. Escolha a IA: uma chave da API do Claude (`ANTHROPIC_API_KEY`) ou uma tarefa agendada do Claude Code. Usa outra? [Veja como](TUTORIAL.md#caminho-c-outra-ia-chatgpt-gemini-grok).
-4. Configure os segredos de envio (`GMAIL_USUARIO`, `GMAIL_SENHA_APP`, `KINDLE_EMAIL`, `EMAIL_DESTINO`).
+4. Configure os segredos de envio (`GMAIL_USUARIO`, `GMAIL_SENHA_APP`, `KINDLE_EMAIL`, `EMAIL_DESTINO`) e desligue no `meu-jornal.yaml` as entregas que não for usar.
 5. Rode **Actions > Jornal do dia > Run workflow** e confira o seu primeiro jornal.
 
 ### Como foi feito
@@ -102,7 +102,7 @@ same project.
 | **The topics** | Art, technology, recipes, your team, chess, and also what stays out |
 | **The sections** | "Artwork of the day", "Seasonal recipe", on weekends only or every day |
 | **Where the news comes from** | The sites you like, or any topic through Google News |
-| **The fixed images** | A drawing of yours on the front page, in the header or in each section |
+| **The fixed images** | A drawing of yours in the header and, on the Kindle, also on the cover and in each section |
 | **The story images** | The AI looks for one that suits the text: paintings, engravings, portraits, or none |
 | **The typefaces and the tone** | Classic, blackletter or script; serious, light or good-humored |
 
@@ -117,10 +117,10 @@ a request that lets an AI fill it all in for you, by chatting.
 
 **👉 [TUTORIAL.en.md](TUTORIAL.en.md) explains everything step by step, no coding needed.** In short:
 
-1. Click **Use this template** to create your copy, then **delete `meu-jornal.yaml`** (the Portuguese settings).
+1. Click **Use this template** to create your copy, choosing **Private** so your newspaper isn't open on the internet. Then **delete `meu-jornal.yaml`** (the Portuguese settings).
 2. Edit `my-newspaper.yaml` with your interests, sections, sites and images ([see how](PERSONALIZE.en.md)).
 3. Pick the AI: a Claude API key (`ANTHROPIC_API_KEY`) or a Claude Code scheduled task. Using another one? [See how](TUTORIAL.en.md#path-c-another-ai-chatgpt-gemini-grok).
-4. Set the delivery secrets (`GMAIL_USER`, `GMAIL_APP_PASSWORD`, `KINDLE_EMAIL`, `EMAIL_TO`).
+4. Set the delivery secrets (`GMAIL_USER`, `GMAIL_APP_PASSWORD`, `KINDLE_EMAIL`, `EMAIL_TO`) and turn off in `my-newspaper.yaml` the deliveries you won't use.
 5. Run **Actions > Jornal do dia / Daily newspaper > Run workflow** and check your first newspaper.
 
 ### How it was built
@@ -143,6 +143,7 @@ python3 -m pip install -r requirements.txt     # + pandoc
 python3 scripts/config.py                      # confere a configuração / checks the settings
 export ANTHROPIC_API_KEY=...                   # caminho A / path A
 python3 scripts/escrever_edicao.py             # escreve / writes edicoes/AAAA-MM-DD.md
+python3 scripts/conferir.py edicoes/AAAA-MM-DD.md   # confere se está completa / checks it's complete
 python3 scripts/montar_epub.py edicoes/AAAA-MM-DD.md -o saida
 python3 scripts/montar_html.py email edicoes/AAAA-MM-DD.md -o saida
 python3 scripts/montar_html.py site -o site

@@ -21,7 +21,7 @@ newspaper:
   motto: "News · Ideas · Culture"       # small line above the name (can be left empty)
   city: "Your city"                     # shown on the date line: "Your city, Monday, ..."
   timezone: "America/New_York"          # list: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
-  # first_edition: 2027-01-04           # optional: from this date the front page shows "Edition No."
+  # first_edition: 2027-01-04           # optional (year-month-day): from this date the front page shows "Edition No."
   language: "English"                   # e.g. "English", "British English", "American English"
 
 # Who will read it. The more detail, the better the AI picks the news.
@@ -86,7 +86,7 @@ sections:
 # The model must be a Claude one. Using ChatGPT, Gemini or Grok? Leave this as it is and follow path C.
 ai:
   model: "claude-opus-5-6"    # use "claude-sonnet-5-6" to spend about half as much
-  effort: "medium"            # low, medium or high: how much the AI thinks before writing
+  effort: "medium"            # how much the AI thinks before writing: low, medium or high (xhigh and max also work, but cost a lot more)
   web_search: true            # lets the AI search the web beyond the feeds (costs a bit more)
   max_searches: 8             # web search limit per edition
   items_per_feed: 15          # how many recent stories to read from each feed
